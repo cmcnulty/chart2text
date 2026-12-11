@@ -50,6 +50,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "check:package": "publint --strict && attw --pack --profile esm-only",
+    "demo:dev": "vite demo",
+    "demo:build": "vite build demo",
     "prepare": "husky",
     "preversion": "sh .github/scripts/check-release.sh && npm run lint && npm run typecheck && npm test",
     "postversion": "git push --follow-tags",

@@ -2,12 +2,14 @@
 
 > Chart.js plugin for generating natural language descriptions of chart data
 
-[![npm version](https://badge.fury.io/js/chart2text.svg)](https://www.npmjs.com/package/chart2text)
+[![CI](https://github.com/cmcnulty/chart2text/actions/workflows/ci.yml/badge.svg)](https://github.com/cmcnulty/chart2text/actions/workflows/ci.yml)
+[![Coverage](https://cmcnulty.github.io/chart2text/coverage/badges/lines.svg)](https://cmcnulty.github.io/chart2text/coverage/)
+[![npm](https://img.shields.io/npm/v/chart2text)](https://www.npmjs.com/package/chart2text)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A Chart.js plugin that generates natural language descriptions for screen readers and assistive technologies.
 
-**[View Demo](https://cmcnulty.github.io/chart2text)**
+**[View the demo](https://cmcnulty.github.io/chart2text/)**
 
 ## Features
 
@@ -25,6 +27,16 @@ A Chart.js plugin that generates natural language descriptions for screen reader
 npm install chart2text
 ```
 
+chart2text works with Chart.js 3 and 4; the tests draw real charts with both. It's an ES module, for bundlers and
+browsers. In Node, it needs version 22 or later.
+
+### Upgrading from 1.x
+
+- 2.0 is ESM only: there's no CommonJS build. Use `import`; from Node 22.12, `require('chart2text')` also works.
+- Only the built files are published, not `src/`.
+- Older examples passed a `datasetLabel` option, which chart2text never read: each series is named by its dataset's
+  `label`. TypeScript now reports it as an unknown option.
+
 ## Quick Start
 
 ```javascript
@@ -37,11 +49,11 @@ const ctx = document.getElementById('myChart');
 new Chart(ctx, {
     type: 'line',
     data: {
-        labels: ['2020', '2021', '2022', '2023'],
+        labels: ['2018', '2019', '2020', '2021', '2022', '2023', '2024'],
         datasets: [
             {
                 label: 'Revenue',
-                data: [50000, 65000, 72000, 85000],
+                data: [50000, 52000, 54000, 56000, 66000, 76000, 86000],
             },
         ],
     },
@@ -58,9 +70,11 @@ new Chart(ctx, {
 });
 ```
 
-Generated description:
+Generated description (the wording varies from chart to chart):
 
-> "This chart shows Revenue based on year. Starting at $50,000 when year is 2020, it rises at a rate of about $11,667 per year, reaching $85,000 by year 2023."
+> "This chart shows Revenue based on year. At year 2018, it starts at $50,000 and increases by about $2,000 per year,
+> until reaching $56,000 at year 2021. The data resumes at year 2022 with a value of $66,000, then increases by about
+> $10,000 per year to $86,000 at year 2024."
 
 ## Usage Examples
 
@@ -81,7 +95,6 @@ new Chart(ctx, {
     options: {
         plugins: {
             chart2text: {
-                datasetLabel: 'Monthly Retirement Income',
                 xUnit: 'age',
                 yUnit: 'dollars',
                 yAxisCurrency: 'USD',
@@ -101,7 +114,7 @@ new Chart(ctx, {
         labels: ['Q1', 'Q2', 'Q3', 'Q4'],
         datasets: [
             {
-                label: 'Sales by Quarter',
+                label: 'Quarterly Sales',
                 data: [45000, 52000, 48000, 61000],
             },
         ],
@@ -109,7 +122,6 @@ new Chart(ctx, {
     options: {
         plugins: {
             chart2text: {
-                datasetLabel: 'Quarterly Sales',
                 yAxisCurrency: 'USD',
             },
         },
@@ -119,7 +131,9 @@ new Chart(ctx, {
 
 Generated description:
 
-> "This bar chart shows Quarterly Sales. There are 4 categories. Values range from $45,000 to $61,000. The highest value is Q4 at $61,000. The lowest value is Q1 at $45,000."
+> "This bar chart shows Quarterly Sales. There are 4 categories. Values range from $45,000 to $61,000. The highest
+> value is Q4 at $61,000. The lowest value is Q1 at $45,000. The values are: Q1 at $45,000, Q2 at $52,000, Q3 at
+> $48,000, Q4 at $61,000."
 
 ### Bar Chart with Trend Analysis
 
@@ -141,7 +155,6 @@ new Chart(ctx, {
         plugins: {
             chart2text: {
                 descriptor: 'trend',
-                datasetLabel: 'Retirement Balance',
                 xUnit: 'age',
                 yUnit: 'dollars',
                 yAxisCurrency: 'USD',
@@ -185,7 +198,6 @@ new Chart(ctx, {
 | `maxListedValues`          | `number`                                 | `5`         | Categorical descriptions list every value up to this many categories, otherwise only notable ones                                                 |
 | `combineStacks`            | `boolean`                                | `false`     | Combine stacked datasets into totals                                                                                                              |
 | `locale`                   | `string`                                 | `'en'`      | Locale for number formatting                                                                                                                      |
-| `datasetLabel`             | `string`                                 | `'data'`    | Label for the dataset                                                                                                                             |
 | `xUnit`                    | `string`                                 | `'units'`   | Unit name for x-axis                                                                                                                              |
 | `yUnit`                    | `string`                                 | `'units'`   | Unit name for y-axis                                                                                                                              |
 | `xAxisCurrency`            | `string`                                 | `undefined` | Currency code for x-axis                                                                                                                          |
@@ -233,7 +245,6 @@ new Chart(ctx, {
         plugins: {
             chart2text: {
                 combineStacks: true,
-                datasetLabel: 'Total Quarterly Revenue',
             },
         },
     },
@@ -329,19 +340,41 @@ Follows WCAG 2.1 Level AA:
 
 ## Examples
 
-See **[live demo](https://cmcnulty.github.io/chart2text)** or `/demo` directory for:
+The **[demo](https://cmcnulty.github.io/chart2text/)** (source in [`demo/`](demo/)) shows each chart's description
+next to it:
 
-- Basic line chart
-- Multi-dataset line chart
-- Categorical bar chart
-- Sequential bar chart (trend mode)
-- Pie chart with sorting
-- Stacked bar chart
-- Custom templates
+- A line chart
+- A bar chart
+- Several lines
+- Bars over time, described as a trend
+- A pie chart, with sorted slices
+- A month of daily data, with new data on demand
+- Stacked bars, described as totals
 
 ## Contributing
 
 Pull requests welcome.
+
+### Development
+
+```bash
+npm test               # run the tests
+npm run test:coverage  # with coverage
+npm run lint           # ESLint and Prettier
+npm run typecheck      # type-check the plugin, tests and demo
+npm run demo:dev       # run the demo locally
+```
+
+#### Releasing
+
+```bash
+npm run release:patch  # or release:minor, release:major
+```
+
+Run it on an up-to-date `main`. It checks lint, types and tests, bumps the version, and pushes the commit and tag.
+The tag starts the [publish workflow](.github/workflows/publish.yml), which stages the release on npm with
+provenance and creates the GitHub Release. To put it live, approve it with 2FA in the package's Staged Packages tab
+on npmjs.com (or `npm stage approve <id>`). Don't run `npm publish` yourself.
 
 ## License
 
@@ -349,7 +382,7 @@ MIT © Charles McNulty
 
 ## Acknowledgments
 
-- [segreg](https://github.com/0x326/segreg) - Piecewise linear regression
+- [segreg](https://github.com/cmcnulty/segreg) - Piecewise linear regression
 - [Chart.js](https://www.chartjs.org/)
 
 ## Support
