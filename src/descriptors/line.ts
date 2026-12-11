@@ -1,7 +1,8 @@
-import { piecewise, adjustSegmentsToSnapIntersections, FittedSegment } from 'segreg';
+import type { FittedSegment } from 'segreg';
 import type { Chart2TextOptions, TemplateValues } from '../types.js';
 import { formatNumber } from '../formatters/number.js';
 import { templatesWithDefaults } from '../templates/defaults.js';
+import { findTrends, isBreak } from './trends.js';
 
 /**
  * Classifies the slope type based on its value
@@ -108,13 +109,11 @@ export function describeLineChart(
 
     const numericYScale = yScale.map((y) => Number(y) || 0);
 
-    // Perform piecewise linear regression
-    let piecewiseSegments;
-    let segments;
+    // Find the trends with piecewise linear regression
+    let segments: FittedSegment[];
 
     try {
-        piecewiseSegments = piecewise(numericXScale, numericYScale);
-        segments = adjustSegmentsToSnapIntersections(piecewiseSegments.segments);
+        segments = findTrends(numericXScale, numericYScale);
     } catch (error) {
         console.error('Error in piecewise regression:', error);
         return 'Unable to analyze trend data.';
@@ -169,22 +168,12 @@ export function describeLineChart(
     }
 
     // Generate description for each segment
-    segments.forEach((segment: FittedSegment, index: number) => {
+    segments.forEach((segment, index) => {
         const isFirstSegment = index === 0;
         const isLastSegment = index === segments.length - 1;
 
-        // Check if this segment is disconnected from the previous one
-        let isDisconnected = false;
-        if (index > 0) {
-            const prevSegment = segments[index - 1];
-            const prevEndX = prevSegment.end_t;
-            const currentStartX = segment.start_t;
-
-            // If there's a gap in x values, this is a disconnected segment
-            // Use a small threshold to account for floating point precision
-            const threshold = 0.001;
-            isDisconnected = Math.abs(currentStartX - prevEndX) > threshold;
-        }
+        // Whether the data breaks before this segment (a gap, or a jump), rather than turning into it
+        const isDisconnected = index > 0 && isBreak(segments[index - 1], segment, numericXScale, numericYScale);
 
         // Select appropriate template group based on segment position and connectivity
         let templateGroup;

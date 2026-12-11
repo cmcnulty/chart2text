@@ -73,8 +73,8 @@ new Chart(ctx, {
 Generated description (the wording varies from chart to chart):
 
 > "This chart shows Revenue based on year. At year 2018, it starts at $50,000 and increases by about $2,000 per year,
-> until reaching $56,000 at year 2021. The data resumes at year 2022 with a value of $66,000, then increases by about
-> $10,000 per year to $86,000 at year 2024."
+> until reaching $56,000 at year 2021. Finally, it increases by about $10,000 per year, from $66,000 at year 2022 to
+> $86,000 at year 2024."
 
 ## Usage Examples
 

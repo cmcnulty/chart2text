@@ -40,11 +40,11 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
 
         expect(chart.canvas.getAttribute('role')).toBe('img');
         expect(chart.canvas.getAttribute('aria-describedby')).toBe('chart-description');
-        // segreg finds the two trends, 2000 to 2014 and 2015 to 2029
+        // segreg finds the two trends, 2000 to 2014 and 2015 to 2029, and the second follows on from the first
         expect(description()).toBe(
             'This chart shows Sales based on units. At units 2000, it starts at 0.00 and increases by about 10 per ' +
-                'units, until reaching 140 at units 2014. The data resumes at units 2015 with a value of 150, then ' +
-                'decreases by about 10 per units to 10 at units 2029.',
+                'units, until reaching 140 at units 2014. Finally, it decreases by about 10 per units, from 150 at ' +
+                'units 2015 to 10 at units 2029.',
         );
     });
 

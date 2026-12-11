@@ -70,6 +70,8 @@ describe('describeLineChart', () => {
             expect(segreg.piecewise).toHaveBeenCalledWith(
                 expect.arrayContaining([2020, 2021, 2022]),
                 expect.arrayContaining([100, 150, 200]),
+                0.03,
+                1e-3,
             );
         });
     });
