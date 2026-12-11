@@ -109,6 +109,7 @@ describe('chart2text plugin', () => {
                     type: 'bar',
                 },
                 isDatasetVisible: vi.fn(() => true),
+                getDatasetMeta: () => ({}),
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, {});
@@ -141,6 +142,7 @@ describe('chart2text plugin', () => {
                     type: 'bar',
                 },
                 isDatasetVisible: vi.fn(() => true),
+                getDatasetMeta: () => ({}),
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, {});
@@ -213,6 +215,7 @@ describe('chart2text plugin', () => {
                     type: 'bar',
                 },
                 isDatasetVisible: vi.fn(() => true),
+                getDatasetMeta: () => ({}),
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, { combineStacks: true });
@@ -246,6 +249,7 @@ describe('chart2text plugin', () => {
                     type: 'bar',
                 },
                 isDatasetVisible: vi.fn(() => true),
+                getDatasetMeta: () => ({}),
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, { combineStacks: false });
@@ -276,6 +280,7 @@ describe('chart2text plugin', () => {
                 },
                 config: { type: 'bar' },
                 isDatasetVisible: vi.fn((index) => index !== 1), // Product B (index 1) is hidden
+                getDatasetMeta: () => ({}),
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, {});
@@ -312,6 +317,7 @@ describe('chart2text plugin', () => {
                 },
                 config: { type: 'line' },
                 isDatasetVisible: vi.fn((index) => index !== 1), // Expenses (index 1) is hidden
+                getDatasetMeta: () => ({}),
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, { multiDatasetIntroduction: true });
@@ -350,6 +356,7 @@ describe('chart2text plugin', () => {
                 },
                 config: { type: 'bar' },
                 isDatasetVisible: vi.fn((index) => index === 0 || isDataset1Visible),
+                getDatasetMeta: () => ({}),
             } as any;
 
             // First render - all datasets visible
@@ -397,6 +404,7 @@ describe('chart2text plugin', () => {
                 },
                 config: { type: 'pie' },
                 isDatasetVisible: vi.fn(() => true),
+                getDatasetMeta: () => ({}),
                 getDataVisibility: vi.fn((index) => index !== 2), // Sales (index 2) is hidden
             } as any;
 
@@ -451,6 +459,7 @@ describe('chart2text plugin', () => {
                 },
                 config: { type: 'bar' },
                 isDatasetVisible: (i: number) => !hidden.includes(i),
+                getDatasetMeta: () => ({}),
             }) as any;
 
         const describe = (chart: any, options: any) => {
@@ -530,6 +539,7 @@ describe('chart2text plugin', () => {
                 },
                 config: { type: 'bar' },
                 isDatasetVisible: vi.fn(() => true),
+                getDatasetMeta: () => ({}),
             }) as any;
 
         beforeEach(() => {
@@ -620,6 +630,7 @@ describe('chart2text plugin', () => {
                 },
                 config: { type: 'bar' },
                 isDatasetVisible: vi.fn(() => true),
+                getDatasetMeta: () => ({}),
                 ...extra,
             }) as any;
 
@@ -690,6 +701,7 @@ describe('chart2text plugin', () => {
                 },
                 config: { type: 'bar' },
                 isDatasetVisible: vi.fn(() => true),
+                getDatasetMeta: () => ({}),
             }) as any;
 
         // Mirrors Chart.js's destroy(), which nulls chart.canvas before afterDestroy

@@ -20,6 +20,7 @@ export const englishTemplates: TemplateSet = {
         topValues: 'The top values are: {values}.',
         notableValues: 'Notable values include: {values}.',
         valuePair: '{label} at {value}',
+        noValue: '{label} with no value',
     },
 
     multiDataset: {
@@ -53,6 +54,7 @@ export const englishTemplates: TemplateSet = {
             'The {datasetLabel} starts steady at {startY} between {xUnit} {startX} and {xUnit} {endX}.',
             'From {xUnit} {startX} to {xUnit} {endX}, it starts at a constant value of {startY}.',
         ],
+        point: 'At {xUnit} {startX}, it has a single value of {startY}.',
     },
 
     subsequentSegment: {
@@ -95,6 +97,7 @@ export const englishTemplates: TemplateSet = {
             'Starting again at {xUnit} {startX}, it maintains a constant value of {startY} until {xUnit} {endX}.',
             'A new trend begins at {xUnit} {startX}, plateauing at {startY} through {xUnit} {endX}.',
         ],
+        point: 'The data resumes at {xUnit} {startX} with a single value of {startY}.',
     },
 
     finalSegment: {

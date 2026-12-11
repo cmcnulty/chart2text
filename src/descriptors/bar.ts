@@ -2,6 +2,7 @@ import type { Chart2TextOptions } from '../types.js';
 import { formatNumber } from '../formatters/number.js';
 import { englishTemplates } from '../templates/en.js';
 import { templatesWithDefaults } from '../templates/defaults.js';
+import { isMissing } from './values.js';
 
 /**
  * Fills in a template with the provided values
@@ -54,31 +55,43 @@ export function describeBarChart(
         return 'No templates available for categorical description.';
     }
 
-    // Create array of {label, value, index} for sorting
+    // Create array of {label, value, index} for sorting. A missing value is null: it has no place in the range,
+    // and is listed as having no value.
+    const numericValues = values.map((v) => (isMissing(v) ? null : Number(v)));
     let items = labels.map((label, index) => ({
         label,
-        value: Number(values[index]) || 0,
+        value: numericValues[index] ?? null,
         originalIndex: index,
     }));
 
-    // Sort pie chart slices if requested (default true for pie)
-    if (chartType === 'pie' && options.sortPieSlices !== false) {
-        items = items.sort((a, b) => b.value - a.value);
-    }
-
     // Find min and max values (from original unsorted data)
-    const numericValues = values.map((v) => Number(v) || 0);
-    const maxValue = Math.max(...numericValues);
-    const minValue = Math.min(...numericValues);
+    const present = numericValues.filter((v): v is number => v !== null);
+    if (present.length === 0) {
+        return 'No data available to describe.';
+    }
+    const maxValue = Math.max(...present);
+    const minValue = Math.min(...present);
     const maxIndex = numericValues.indexOf(maxValue);
     const minIndex = numericValues.indexOf(minValue);
 
-    // "{label} at {value}" pair used in value lists
+    // Sort pie chart slices if requested (default true for pie), with those that have no value last
+    if (chartType === 'pie' && options.sortPieSlices !== false) {
+        items = items.sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
+    }
+
+    // "{label} at {value}" pair used in value lists, or "{label} with no value"
     const valuePairTemplate =
         selectTemplate(templates.valuePair) ||
         selectTemplate(englishTemplates.categorical?.valuePair) ||
         '{label} at {value}';
-    const valuePair = (label: any, formatted: string) => fillTemplate(valuePairTemplate, { label, value: formatted });
+    const noValueTemplate =
+        selectTemplate(templates.noValue) ||
+        selectTemplate(englishTemplates.categorical?.noValue) ||
+        '{label} with no value';
+    const valuePair = (label: any, value: number | null) =>
+        value === null
+            ? fillTemplate(noValueTemplate, { label })
+            : fillTemplate(valuePairTemplate, { label, value: formatNumber(value, options, yAxisCurrency) });
 
     const formattedMax = formatNumber(maxValue, options, yAxisCurrency);
     const formattedMin = formatNumber(minValue, options, yAxisCurrency);
@@ -132,10 +145,7 @@ export function describeBarChart(
 
     // List all values if there aren't too many; otherwise only notable ones
     if (items.length <= (options.maxListedValues ?? 5)) {
-        const valuePairs = items.map((item) => {
-            const formatted = formatNumber(item.value, options, yAxisCurrency);
-            return valuePair(item.label, formatted);
-        });
+        const valuePairs = items.map((item) => valuePair(item.label, item.value));
         const allValuesTemplate = selectTemplate(templates.allValues);
         if (allValuesTemplate) {
             result += fillTemplate(allValuesTemplate, { values: valuePairs.join(', ') });
@@ -146,10 +156,7 @@ export function describeBarChart(
         // For unsorted or bar charts, show first, max, min, last
         if (chartType === 'pie' && options.sortPieSlices !== false) {
             const topItems = items.slice(0, 3);
-            const topPairs = topItems.map((item) => {
-                const formatted = formatNumber(item.value, options, yAxisCurrency);
-                return valuePair(item.label, formatted);
-            });
+            const topPairs = topItems.map((item) => valuePair(item.label, item.value));
             const topValuesTemplate = selectTemplate(templates.topValues);
             if (topValuesTemplate) {
                 result += fillTemplate(topValuesTemplate, { values: topPairs.join(', ') });
@@ -159,10 +166,7 @@ export function describeBarChart(
             const notableIndices = [0, maxIndex, minIndex, labels.length - 1];
             const uniqueIndices = Array.from(new Set(notableIndices)).sort((a, b) => a - b);
 
-            const notablePairs = uniqueIndices.map((i) => {
-                const formatted = formatNumber(numericValues[i], options, yAxisCurrency);
-                return valuePair(labels[i], formatted);
-            });
+            const notablePairs = uniqueIndices.map((i) => valuePair(labels[i], numericValues[i] ?? null));
 
             const notableValuesTemplate = selectTemplate(templates.notableValues);
             if (notableValuesTemplate) {

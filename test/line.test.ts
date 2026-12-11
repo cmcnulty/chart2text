@@ -42,18 +42,11 @@ describe('describeLineChart', () => {
             expect(description).toContain('No data');
         });
 
-        it('should handle single data point', () => {
-            const labels = [2020];
-            const values = [100];
+        it('should describe a single data point without looking for trends', () => {
+            const description = describeLineChart([2020], [100], { ...defaultOptions, introduction: false });
 
-            (segreg.piecewise as Mock).mockReturnValue({
-                segments: [],
-            });
-
-            const description = describeLineChart(labels, values, defaultOptions, defaultLabel);
-
-            expect(description).toBeTruthy();
-            expect(segreg.piecewise).toHaveBeenCalled();
+            expect(description).toBe('At year 2020, it has a single value of 100.');
+            expect(segreg.piecewise).not.toHaveBeenCalled();
         });
 
         it('should call piecewise regression with correct data', () => {

@@ -118,6 +118,11 @@ export interface TrendTemplates {
     increasing?: string | string[];
     decreasing?: string | string[];
     flat?: string | string[];
+    /**
+     * A single value with missing values on both sides, which has no trend. Used in firstSegment and
+     * disconnectedSegment only. Placeholders: {startX}, {startY}, {xUnit}, {yUnit}, {datasetLabel}
+     */
+    point?: string | string[];
 }
 
 /**
@@ -134,6 +139,8 @@ export interface CategoricalTemplates {
     notableValues?: string | string[];
     /** One entry in a value list. Placeholders: {label}, {value} */
     valuePair?: string | string[];
+    /** An entry in a value list for a category with no value (null). Placeholder: {label} */
+    noValue?: string | string[];
 }
 
 /**

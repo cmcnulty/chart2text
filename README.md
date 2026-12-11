@@ -16,6 +16,8 @@ A Chart.js plugin that generates natural language descriptions for screen reader
 - Trend analysis using piecewise linear regression
 - Detects disconnected segments in data
 - Supports line, bar, and pie charts
+- Reads data in any form Chart.js accepts: values with labels, `{x, y}` points, `[x, y]` pairs, custom `parsing`
+  keys, and linear and time axes
 - Automatic pie chart sorting (largest to smallest)
 - Fully localizable template system
 - WCAG compliant ARIA attributes
@@ -253,6 +255,40 @@ new Chart(ctx, {
 });
 ```
 
+### Point Data and Time Axes
+
+chart2text reads the values Chart.js has parsed, so data can be labels with values, `{x, y}` points, `[x, y]` pairs or
+objects read with `parsing` keys, and bar charts can be horizontal (`indexAxis: 'y'`). On a linear or time axis, points
+are described in order along the axis, and trends are measured with their x values.
+
+On a time axis, rates are per the axis's `time.unit`, or, when it has none, per the unit closest to the spacing of the
+data, so monthly data changes "per month". That unit is the `xUnit` unless you set one. Dates are written in the axis's
+`time.tooltipFormat`, or its display format for the unit (`Jan 2024` for months). Time axes need a
+[date adapter](https://www.chartjs.org/docs/latest/axes/cartesian/time.html#date-adapters), as they do in Chart.js.
+
+```javascript
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        datasets: [
+            {
+                label: 'Orders',
+                data: [
+                    { x: '2024-01-01', y: 120 },
+                    { x: '2024-02-01', y: 135 },
+                    { x: '2024-03-01', y: 160 },
+                ],
+            },
+        ],
+    },
+    options: {
+        scales: { x: { type: 'time' } },
+        plugins: { chart2text: {} },
+    },
+});
+// "... At month Jan 2024, it starts at 120 and increases by about 20 per month, until reaching 160 at month Mar 2024."
+```
+
 ## Template System
 
 All text is generated from templates. No English is hardcoded in the logic.
@@ -267,8 +303,11 @@ one. To leave a sentence out, set its template to `''`.
 - `introduction` - Chart introduction
 - `firstSegment` - First trend segment
 - `subsequentSegment` - Middle segments
-- `disconnectedSegment` - Segments with data gaps
+- `disconnectedSegment` - Segments after a gap or a jump in the data
 - `finalSegment` - Final segment
+
+Each has `increasing`, `decreasing` and `flat` templates. `firstSegment` and `disconnectedSegment` also have `point`, for
+a single value with missing values on both sides (`At {xUnit} {startX}, it has a single value of {startY}.`).
 
 **Categorical** (bar/pie charts):
 
@@ -278,6 +317,7 @@ one. To leave a sentence out, set its template to `''`.
 - `highestValue`, `lowestValue` - Extreme values
 - `allValues`, `topValues`, `notableValues` - Value lists
 - `valuePair` - One entry in a value list (default `{label} at {value}`)
+- `noValue` - An entry in a value list for a category with no value (default `{label} with no value`)
 
 **Multi-Dataset**:
 
@@ -336,11 +376,13 @@ Follows WCAG 2.1 Level AA:
 2. Maps regression results back to original labels
 3. Uses actual data values (never fitted/interpolated)
 4. Identifies trend segments (increasing, decreasing, flat)
-5. Detects disconnected segments
+5. Detects disconnected segments: where the data jumps, and where it resumes after missing values (`null`, `undefined`
+   or `NaN`, which Chart.js leaves as a gap in the line). Each run of data between missing values is described on its
+   own, and missing values at the start or end are left out.
 
 **Categorical** (bar/pie charts):
 
-1. Finds min/max values
+1. Finds min/max values, leaving out missing values, which are listed as having no value
 2. Lists all values if ≤5 categories
 3. For pie: sorts by size, shows top 3 if >5 slices
 4. For bar: highlights first, max, min, last values
