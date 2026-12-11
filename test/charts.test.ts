@@ -84,6 +84,39 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
         expect(description()).toContain('The highest value is Q2 at 65');
     });
 
+    it('adds nothing to the page when disabled', () => {
+        const chart = draw({
+            type: 'bar',
+            data: { labels: ['A', 'B'], datasets: [{ label: 'Votes', data: [5, 20] }] },
+            options: { plugins: { chart2text: { enabled: false } } },
+        });
+
+        expect(document.getElementById('chart-description')).toBeNull();
+        expect(chart.canvas.hasAttribute('aria-describedby')).toBe(false);
+        expect(chart.canvas.hasAttribute('aria-label')).toBe(false);
+        expect(chart.canvas.hasAttribute('role')).toBe(false);
+    });
+
+    it('takes the description away when disabled later, and brings it back when enabled', () => {
+        const chart = draw({
+            type: 'bar',
+            data: { labels: ['A', 'B'], datasets: [{ label: 'Votes', data: [5, 20] }] },
+        });
+        const plugins = chart.options.plugins as { chart2text?: { enabled?: boolean } };
+
+        plugins.chart2text = { enabled: false };
+        chart.update();
+        expect(document.getElementById('chart-description')).toBeNull();
+        expect(chart.canvas.hasAttribute('aria-describedby')).toBe(false);
+        expect(chart.canvas.hasAttribute('role')).toBe(false);
+
+        plugins.chart2text = { enabled: true };
+        chart.update();
+        expect(description()).toContain('The highest value is B at 20');
+        expect(chart.canvas.getAttribute('aria-describedby')).toBe('chart-description');
+        expect(chart.canvas.getAttribute('role')).toBe('img');
+    });
+
     it('updates the description when the data changes', () => {
         const chart = draw({
             type: 'bar',

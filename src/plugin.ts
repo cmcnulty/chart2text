@@ -128,6 +128,34 @@ function firstTemplate(template: string | string[] | undefined, fallback: string
 }
 
 /**
+ * Remove what the plugin added to the page: the description element it created, and the ARIA attributes it set
+ */
+function detach(chart: Chart): void {
+    // Chart.js nulls chart.canvas before afterDestroy, so use the captured one
+    const state = chartStates.get(chart);
+    const canvas = state?.canvas ?? chart.canvas;
+    chartStates.delete(chart);
+    if (!canvas) {
+        return;
+    }
+
+    // Clean up - remove the description element if the plugin created it
+    const descriptionEl = state?.descriptionEl ?? document.getElementById(`${canvas.id}-description`);
+    if (descriptionEl && state?.ownsDescription !== false) {
+        descriptionEl.parentNode?.removeChild(descriptionEl);
+    }
+
+    // Remove only the aria attributes this plugin set
+    canvas.removeAttribute('aria-describedby');
+    if (state?.ownsLabel) {
+        canvas.removeAttribute('aria-label');
+    }
+    if (state?.ownsRole) {
+        canvas.removeAttribute('role');
+    }
+}
+
+/**
  * chart2text - A Chart.js plugin for generating accessible text descriptions
  *
  * Automatically generates natural language descriptions of charts for screen readers.
@@ -143,7 +171,10 @@ export const chart2text: Plugin = {
     /**
      * Initialize the plugin before chart is created
      */
-    beforeInit(chart: Chart) {
+    beforeInit(chart: Chart, _args: unknown, options: Chart2TextOptions) {
+        if (options.enabled === false) {
+            return;
+        }
         const { canvas } = getState(chart);
 
         // Generate a unique ID for the canvas if it doesn't have one
@@ -161,8 +192,11 @@ export const chart2text: Plugin = {
      * Generate and update text description after chart is rendered
      */
     afterUpdate(chart: Chart, args: any, options: Chart2TextOptions) {
-        // Check if plugin is disabled
+        // Disabled: describe nothing, and take away a description written before it was disabled
         if (options.enabled === false) {
+            if (chartStates.has(chart)) {
+                detach(chart);
+            }
             return;
         }
 
@@ -393,28 +427,7 @@ export const chart2text: Plugin = {
     /**
      * Clean up when chart is destroyed
      */
-    afterDestroy(chart: Chart, _args: any, _options: Chart2TextOptions) {
-        // Chart.js nulls chart.canvas before afterDestroy, so use the captured one
-        const state = chartStates.get(chart);
-        const canvas = state?.canvas ?? chart.canvas;
-        chartStates.delete(chart);
-        if (!canvas) {
-            return;
-        }
-
-        // Clean up - remove the description element if the plugin created it
-        const descriptionEl = state?.descriptionEl ?? document.getElementById(`${canvas.id}-description`);
-        if (descriptionEl && state?.ownsDescription !== false) {
-            descriptionEl.parentNode?.removeChild(descriptionEl);
-        }
-
-        // Remove only the aria attributes this plugin set
-        canvas.removeAttribute('aria-describedby');
-        if (state?.ownsLabel) {
-            canvas.removeAttribute('aria-label');
-        }
-        if (state?.ownsRole) {
-            canvas.removeAttribute('role');
-        }
+    afterDestroy(chart: Chart) {
+        detach(chart);
     },
 };
