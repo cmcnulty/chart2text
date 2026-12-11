@@ -1,6 +1,6 @@
 {
   "name": "chart2text",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Chart.js plugin that generates natural language descriptions of chart data for screen readers",
   "keywords": [
     "chartjs",
