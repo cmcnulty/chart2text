@@ -212,8 +212,8 @@ describe('describeBarChart', () => {
             };
             const description = describeBarChart(labels, values, options, defaultLabel);
 
-            expect(description).toContain('A con 10, B con 20, C con 30');
-            expect(description).not.toContain(' at ');
+            expect(description).toContain('Los valores son: A con 10, B con 20, C con 30.');
+            expect(description).not.toContain('B at 20');
         });
 
         it('should use a custom valuePair template for notable values in larger datasets', () => {
@@ -234,7 +234,7 @@ describe('describeBarChart', () => {
             );
 
             expect(description).toContain('Valores notables: A con 10');
-            expect(description).not.toContain(' at ');
+            expect(description).not.toContain('A at 10');
         });
     });
 

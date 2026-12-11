@@ -3,6 +3,7 @@ import type { Chart2TextOptions } from './types.js';
 import { describeLineChart } from './descriptors/line.js';
 import { describeBarChart } from './descriptors/bar.js';
 import { englishTemplates } from './templates/en.js';
+import { templatesWithDefaults } from './templates/defaults.js';
 
 /**
  * Per-chart state. The canvas is captured at init because Chart.js sets
@@ -127,6 +128,34 @@ function firstTemplate(template: string | string[] | undefined, fallback: string
 }
 
 /**
+ * Remove what the plugin added to the page: the description element it created, and the ARIA attributes it set
+ */
+function detach(chart: Chart): void {
+    // Chart.js nulls chart.canvas before afterDestroy, so use the captured one
+    const state = chartStates.get(chart);
+    const canvas = state?.canvas ?? chart.canvas;
+    chartStates.delete(chart);
+    if (!canvas) {
+        return;
+    }
+
+    // Clean up - remove the description element if the plugin created it
+    const descriptionEl = state?.descriptionEl ?? document.getElementById(`${canvas.id}-description`);
+    if (descriptionEl && state?.ownsDescription !== false) {
+        descriptionEl.parentNode?.removeChild(descriptionEl);
+    }
+
+    // Remove only the aria attributes this plugin set
+    canvas.removeAttribute('aria-describedby');
+    if (state?.ownsLabel) {
+        canvas.removeAttribute('aria-label');
+    }
+    if (state?.ownsRole) {
+        canvas.removeAttribute('role');
+    }
+}
+
+/**
  * chart2text - A Chart.js plugin for generating accessible text descriptions
  *
  * Automatically generates natural language descriptions of charts for screen readers.
@@ -142,7 +171,10 @@ export const chart2text: Plugin = {
     /**
      * Initialize the plugin before chart is created
      */
-    beforeInit(chart: Chart) {
+    beforeInit(chart: Chart, _args: unknown, options: Chart2TextOptions) {
+        if (options.enabled === false) {
+            return;
+        }
         const { canvas } = getState(chart);
 
         // Generate a unique ID for the canvas if it doesn't have one
@@ -160,8 +192,11 @@ export const chart2text: Plugin = {
      * Generate and update text description after chart is rendered
      */
     afterUpdate(chart: Chart, args: any, options: Chart2TextOptions) {
-        // Check if plugin is disabled
+        // Disabled: describe nothing, and take away a description written before it was disabled
         if (options.enabled === false) {
+            if (chartStates.has(chart)) {
+                detach(chart);
+            }
             return;
         }
 
@@ -183,7 +218,7 @@ export const chart2text: Plugin = {
             state.ownsRole = !canvas.hasAttribute('role');
         }
 
-        const generalTemplatesForLabel = options.templates?.general || englishTemplates.general;
+        const generalTemplatesForLabel = templatesWithDefaults(options.templates).general;
 
         // Generate a brief summary for aria-label (keep this short)
         if (state.ownsLabel) {
@@ -242,7 +277,7 @@ export const chart2text: Plugin = {
 
             // Generate a single description for the combined data
             const chartType = (chart.config as any).type;
-            const generalTemplates = options.templates?.general || englishTemplates.general;
+            const generalTemplates = templatesWithDefaults(options.templates).general;
             const datasetLabelTemplate = generalTemplates?.datasetLabel;
             const stackedLabel =
                 typeof datasetLabelTemplate === 'string' ? datasetLabelTemplate : datasetLabelTemplate?.[0] || 'Total';
@@ -286,7 +321,7 @@ export const chart2text: Plugin = {
 
             // Add multi-dataset introduction if enabled and multiple datasets exist
             if (shouldIncludeMultiDatasetIntro) {
-                const generalTemplates = options.templates?.general || englishTemplates.general;
+                const generalTemplates = templatesWithDefaults(options.templates).general;
                 const seriesTemplate = generalTemplates?.seriesLabel;
                 const seriesLabelTemplate =
                     typeof seriesTemplate === 'string' ? seriesTemplate : seriesTemplate?.[0] || 'Series {number}';
@@ -300,7 +335,7 @@ export const chart2text: Plugin = {
                     .filter((label) => label !== null) as string[];
 
                 if (datasetLabels.length > 0) {
-                    const templates = options.templates?.multiDataset || englishTemplates.multiDataset;
+                    const templates = templatesWithDefaults(options.templates).multiDataset;
                     const introTemplate = templates?.introduction;
 
                     if (introTemplate) {
@@ -327,7 +362,7 @@ export const chart2text: Plugin = {
                     return;
                 }
 
-                const generalTemplates = options.templates?.general || englishTemplates.general;
+                const generalTemplates = templatesWithDefaults(options.templates).general;
                 const seriesTemplate = generalTemplates?.seriesLabel;
                 const seriesLabelTemplate =
                     typeof seriesTemplate === 'string' ? seriesTemplate : seriesTemplate?.[0] || 'Series {number}';
@@ -392,28 +427,7 @@ export const chart2text: Plugin = {
     /**
      * Clean up when chart is destroyed
      */
-    afterDestroy(chart: Chart, _args: any, _options: Chart2TextOptions) {
-        // Chart.js nulls chart.canvas before afterDestroy, so use the captured one
-        const state = chartStates.get(chart);
-        const canvas = state?.canvas ?? chart.canvas;
-        chartStates.delete(chart);
-        if (!canvas) {
-            return;
-        }
-
-        // Clean up - remove the description element if the plugin created it
-        const descriptionEl = state?.descriptionEl ?? document.getElementById(`${canvas.id}-description`);
-        if (descriptionEl && state?.ownsDescription !== false) {
-            descriptionEl.parentNode?.removeChild(descriptionEl);
-        }
-
-        // Remove only the aria attributes this plugin set
-        canvas.removeAttribute('aria-describedby');
-        if (state?.ownsLabel) {
-            canvas.removeAttribute('aria-label');
-        }
-        if (state?.ownsRole) {
-            canvas.removeAttribute('role');
-        }
+    afterDestroy(chart: Chart) {
+        detach(chart);
     },
 };

@@ -57,18 +57,18 @@ export const englishTemplates: TemplateSet = {
 
     subsequentSegment: {
         increasing: [
-            'It then increases by about {changeRate} per {xUnit} from {xUnit} {startX} to {xUnit} {endX}, reaching {endY}.',
-            'After that, it rises at about {changeRate} per {xUnit} between {xUnit} {startX} and {xUnit} {endX}, climbing to {endY}.',
-            'Subsequently, it grows by roughly {changeRate} per {xUnit} from {xUnit} {startX} until {xUnit} {endX}, reaching {endY}.',
-            'Following this, the value increases at a rate of {changeRate} per {xUnit} from {xUnit} {startX} to {xUnit} {endX}, going up to {endY}.',
-            'Next, it shows an upward trend of about {changeRate} per {xUnit} from {xUnit} {startX} through {xUnit} {endX}, ascending to {endY}.',
+            'It then increases by about {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} at {xUnit} {endX}.',
+            'After that, it rises at about {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} at {xUnit} {endX}.',
+            'Subsequently, it grows by roughly {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} by {xUnit} {endX}.',
+            'Following this, the value increases at a rate of {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} up to {endY} at {xUnit} {endX}.',
+            'Next, it shows an upward trend of about {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} up to {endY} at {xUnit} {endX}.',
         ],
         decreasing: [
-            'It then decreases by about {changeRate} per {xUnit} from {xUnit} {startX} to {xUnit} {endX}, falling to {endY}.',
-            'After that, it declines at about {changeRate} per {xUnit} between {xUnit} {startX} and {xUnit} {endX}, dropping to {endY}.',
-            'Subsequently, it falls by roughly {changeRate} per {xUnit} from {xUnit} {startX} until {xUnit} {endX}, reaching {endY}.',
-            'Following this, the value decreases at a rate of {changeRate} per {xUnit} from {xUnit} {startX} to {xUnit} {endX}, going down to {endY}.',
-            'Next, it shows a downward trend of about {changeRate} per {xUnit} from {xUnit} {startX} through {xUnit} {endX}, descending to {endY}.',
+            'It then decreases by about {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} at {xUnit} {endX}.',
+            'After that, it declines at about {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} at {xUnit} {endX}.',
+            'Subsequently, it falls by roughly {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} by {xUnit} {endX}.',
+            'Following this, the value decreases at a rate of {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} down to {endY} at {xUnit} {endX}.',
+            'Next, it shows a downward trend of about {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} down to {endY} at {xUnit} {endX}.',
         ],
         flat: [
             'It then remains flat at {startY} from {xUnit} {startX} to {xUnit} {endX}.',
@@ -99,14 +99,14 @@ export const englishTemplates: TemplateSet = {
 
     finalSegment: {
         increasing: [
-            'Finally, it increases by about {changeRate} per {xUnit} from {xUnit} {startX} to {xUnit} {endX}, ultimately reaching {endY}.',
-            'In the final segment, it rises at about {changeRate} per {xUnit} between {xUnit} {startX} and {xUnit} {endX}, ending at {endY}.',
-            'The last trend shows an increase of roughly {changeRate} per {xUnit} from {xUnit} {startX} until {xUnit} {endX}, concluding at {endY}.',
+            'Finally, it increases by about {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} at {xUnit} {endX}.',
+            'In the final segment, it rises at about {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} at {xUnit} {endX}.',
+            'The last trend shows an increase of roughly {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} at {xUnit} {endX}.',
         ],
         decreasing: [
-            'Finally, it decreases by about {changeRate} per {xUnit} from {xUnit} {startX} to {xUnit} {endX}, ultimately falling to {endY}.',
-            'In the final segment, it declines at about {changeRate} per {xUnit} between {xUnit} {startX} and {xUnit} {endX}, ending at {endY}.',
-            'The last trend shows a decrease of roughly {changeRate} per {xUnit} from {xUnit} {startX} until {xUnit} {endX}, concluding at {endY}.',
+            'Finally, it decreases by about {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} at {xUnit} {endX}.',
+            'In the final segment, it declines at about {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} at {xUnit} {endX}.',
+            'The last trend shows a decrease of roughly {changeRate} per {xUnit}, from {startY} at {xUnit} {startX} to {endY} at {xUnit} {endX}.',
         ],
         flat: [
             'Finally, it remains flat at {startY} from {xUnit} {startX} to {xUnit} {endX}.',

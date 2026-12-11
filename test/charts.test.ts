@@ -40,11 +40,11 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
 
         expect(chart.canvas.getAttribute('role')).toBe('img');
         expect(chart.canvas.getAttribute('aria-describedby')).toBe('chart-description');
-        // segreg finds the two trends, 2000 to 2014 and 2015 to 2029
+        // segreg finds the two trends, 2000 to 2014 and 2015 to 2029, and the second follows on from the first
         expect(description()).toBe(
             'This chart shows Sales based on units. At units 2000, it starts at 0.00 and increases by about 10 per ' +
-                'units, until reaching 140 at units 2014. The data resumes at units 2015 with a value of 150, then ' +
-                'decreases by about 10 per units to 10 at units 2029.',
+                'units, until reaching 140 at units 2014. Finally, it decreases by about 10 per units, from 150 at ' +
+                'units 2015 to 10 at units 2029.',
         );
     });
 
@@ -60,6 +60,61 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
 
         expect(description()).toContain('pie chart');
         expect(description()).toContain('The highest value is B at 20');
+    });
+
+    it('describes stacked totals under a custom name, keeping the other templates', () => {
+        draw({
+            type: 'bar',
+            data: {
+                labels: ['Q1', 'Q2'],
+                datasets: [
+                    { label: 'Software', data: [30, 40] },
+                    { label: 'Hardware', data: [20, 25] },
+                ],
+            },
+            options: {
+                scales: { x: { stacked: true }, y: { stacked: true } },
+                plugins: {
+                    chart2text: { combineStacks: true, templates: { general: { datasetLabel: 'Total revenue' } } },
+                },
+            },
+        });
+
+        expect(description()).toMatch(/^This bar chart shows Total revenue\./);
+        expect(description()).toContain('The highest value is Q2 at 65');
+    });
+
+    it('adds nothing to the page when disabled', () => {
+        const chart = draw({
+            type: 'bar',
+            data: { labels: ['A', 'B'], datasets: [{ label: 'Votes', data: [5, 20] }] },
+            options: { plugins: { chart2text: { enabled: false } } },
+        });
+
+        expect(document.getElementById('chart-description')).toBeNull();
+        expect(chart.canvas.hasAttribute('aria-describedby')).toBe(false);
+        expect(chart.canvas.hasAttribute('aria-label')).toBe(false);
+        expect(chart.canvas.hasAttribute('role')).toBe(false);
+    });
+
+    it('takes the description away when disabled later, and brings it back when enabled', () => {
+        const chart = draw({
+            type: 'bar',
+            data: { labels: ['A', 'B'], datasets: [{ label: 'Votes', data: [5, 20] }] },
+        });
+        const plugins = chart.options.plugins as { chart2text?: { enabled?: boolean } };
+
+        plugins.chart2text = { enabled: false };
+        chart.update();
+        expect(document.getElementById('chart-description')).toBeNull();
+        expect(chart.canvas.hasAttribute('aria-describedby')).toBe(false);
+        expect(chart.canvas.hasAttribute('role')).toBe(false);
+
+        plugins.chart2text = { enabled: true };
+        chart.update();
+        expect(description()).toContain('The highest value is B at 20');
+        expect(chart.canvas.getAttribute('aria-describedby')).toBe('chart-description');
+        expect(chart.canvas.getAttribute('role')).toBe('img');
     });
 
     it('updates the description when the data changes', () => {
