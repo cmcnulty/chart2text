@@ -4,6 +4,8 @@ import { describeLineChart } from './descriptors/line.js';
 import { describeBarChart } from './descriptors/bar.js';
 import { englishTemplates } from './templates/en.js';
 import { templatesWithDefaults } from './templates/defaults.js';
+import { readSeries, type Point } from './points.js';
+import { isMissing } from './descriptors/values.js';
 
 /**
  * Per-chart state. The canvas is captured at init because Chart.js sets
@@ -120,6 +122,18 @@ function describeStackParts(chart: Chart, options: Chart2TextOptions): string {
         }
     }
     return sentences.join(' ');
+}
+
+/** The points' places on a linear or time axis, if they're on one */
+function xValuesOf(points: Point[]): number[] | undefined {
+    return points.length > 0 && points.every((point) => point.x !== undefined)
+        ? points.map((point) => point.x as number)
+        : undefined;
+}
+
+/** On a time axis, rates are per the axis's unit, so that's the x unit unless the options name one */
+function withTimeUnit(options: Chart2TextOptions, timeUnit: string | undefined): Chart2TextOptions {
+    return timeUnit && !options.xUnit ? { ...options, xUnit: timeUnit } : options;
 }
 
 function firstTemplate(template: string | string[] | undefined, fallback: string): string {
@@ -257,23 +271,26 @@ export const chart2text: Plugin = {
 
         // If combining stacks, create a combined dataset with summed values
         if (shouldCombineStacks) {
-            // Sum all dataset values at each label position
-            const combinedData: number[] = [];
-            const labels = chart.data.labels as any[];
-
-            for (let i = 0; i < labels.length; i++) {
-                let sum = 0;
-                chart.data.datasets.forEach((dataset, datasetIndex) => {
-                    // Only include visible datasets
-                    if (chart.isDatasetVisible(datasetIndex)) {
-                        const value = dataset.data[i];
-                        if (typeof value === 'number') {
-                            sum += value;
-                        }
+            // Sum the visible datasets' values at each place on the index axis. A missing value adds nothing.
+            const totals = new Map<number, Point>();
+            let timeUnit: string | undefined;
+            chart.data.datasets.forEach((_, datasetIndex) => {
+                if (!chart.isDatasetVisible(datasetIndex)) {
+                    return;
+                }
+                const series = readSeries(chart, datasetIndex);
+                timeUnit ??= series.timeUnit;
+                for (const point of series.points) {
+                    const total = totals.get(point.key) ?? { ...point, value: 0 };
+                    if (!isMissing(point.value)) {
+                        total.value = (total.value as number) + Number(point.value);
                     }
-                });
-                combinedData.push(sum);
-            }
+                    totals.set(point.key, total);
+                }
+            });
+            const combined = [...totals.values()].sort((a, b) => a.key - b.key);
+            const labels = combined.map((point) => point.label);
+            const combinedData = combined.map((point) => point.value);
 
             // Generate a single description for the combined data
             const chartType = (chart.config as any).type;
@@ -297,7 +314,14 @@ export const chart2text: Plugin = {
             let description: string;
             const stackParts = describeStackParts(chart, options);
             if (useMode === 'trend') {
-                description = describeLineChart(labels, combinedData, options, stackedLabel, stackParts);
+                description = describeLineChart(
+                    labels,
+                    combinedData,
+                    withTimeUnit(options, timeUnit),
+                    stackedLabel,
+                    stackParts,
+                    xValuesOf(combined),
+                );
             } else {
                 const typeForDescriptor = chartType === 'pie' ? 'pie' : 'bar';
                 description = describeBarChart(
@@ -383,26 +407,26 @@ export const chart2text: Plugin = {
 
                 // Generate description based on chosen mode
                 let description: string;
-                let xScale = chart.data.labels as any[];
-                let yScale = dataset.data as any[];
+                const series = readSeries(chart, i);
+                let points = series.points;
 
                 // For pie/doughnut charts, filter out hidden data points (slices)
                 if (chartType === 'pie' || chartType === 'doughnut') {
-                    const visibleIndices: number[] = [];
-                    yScale.forEach((_, index) => {
-                        if (chart.getDataVisibility(index)) {
-                            visibleIndices.push(index);
-                        }
-                    });
-
-                    // Filter labels and data to only include visible slices
-                    xScale = visibleIndices.map((idx) => xScale[idx]);
-                    yScale = visibleIndices.map((idx) => yScale[idx]);
+                    points = points.filter((point) => chart.getDataVisibility(point.key));
                 }
+                const xScale = points.map((point) => point.label);
+                const yScale = points.map((point) => point.value);
 
                 if (useMode === 'trend') {
                     // Use piecewise regression for trend analysis
-                    description = describeLineChart(xScale, yScale, options, datasetLabel);
+                    description = describeLineChart(
+                        xScale,
+                        yScale,
+                        withTimeUnit(options, series.timeUnit),
+                        datasetLabel,
+                        undefined,
+                        xValuesOf(points),
+                    );
                 } else {
                     // Use min/max categorical description
                     // Pass chart type for pie chart specific handling

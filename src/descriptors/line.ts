@@ -111,6 +111,11 @@ function runsOfValues(values: unknown[]): number[][] {
 
 /**
  * Generates natural language description for line chart segments
+ *
+ * @param xScale - What to call each point's place on the x axis
+ * @param yScale - Each point's value
+ * @param xValues - Each point's numeric place on the x axis. When omitted, the labels that are numbers are used, and
+ * each of the others counts as its index.
  */
 export function describeLineChart(
     xScale: any[],
@@ -118,6 +123,7 @@ export function describeLineChart(
     options: Chart2TextOptions,
     datasetLabel?: string,
     afterIntroduction?: string,
+    xValues?: number[],
 ): string {
     if (!xScale || !yScale || xScale.length === 0 || yScale.length === 0) {
         return 'No data available to describe.';
@@ -132,10 +138,12 @@ export function describeLineChart(
     const datasetLabelToUse = datasetLabel || templateLabel;
 
     // Convert labels to numeric values if needed for regression
-    const numericXScale = xScale.map((x, i) => {
-        const num = Number(x);
-        return isNaN(num) ? i : num;
-    });
+    const numericXScale =
+        xValues ??
+        xScale.map((x, i) => {
+            const num = Number(x);
+            return isNaN(num) ? i : num;
+        });
 
     // Missing values are left out, and each run of data between them is described on its own
     const runs = runsOfValues(yScale);

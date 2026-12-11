@@ -5,11 +5,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as chartjs4 from 'chart.js';
 import chartjs3 from 'chart.js-3';
+import 'chartjs-adapter-date-fns';
 import { chart2text } from '../src/plugin.js';
 
 // Chart.js 4 is ESM, with the controllers and scales registered by hand. Node loads Chart.js 3's UMD build, which
 // exports the Chart class with everything registered.
 chartjs4.Chart.register(...chartjs4.registerables);
+
+// The date adapter registers itself with Chart.js 4, the version it imports. Give Chart.js 3 the same methods.
+const dateAdapter = chartjs4._adapters._date.prototype as unknown as Record<string, unknown>;
+(chartjs3 as unknown as typeof chartjs4)._adapters._date.override(
+    Object.fromEntries(
+        Object.getOwnPropertyNames(dateAdapter)
+            .filter((name) => name !== 'constructor')
+            .map((name) => [name, dateAdapter[name]]),
+    ),
+);
 const versions = [
     ['4', chartjs4.Chart],
     ['3', chartjs3 as unknown as typeof chartjs4.Chart],
@@ -21,7 +32,7 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
         vi.restoreAllMocks();
     });
 
-    function draw(config: chartjs4.ChartConfiguration) {
+    function draw(config: chartjs4.ChartConfiguration<chartjs4.ChartType, unknown[]>) {
         const canvas = document.createElement('canvas');
         canvas.id = 'chart';
         document.body.append(canvas);
@@ -111,6 +122,117 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
             });
 
             expect(description()).toContain('The values are: C at 10, A at 5.0, B with no value.');
+        });
+    });
+
+    describe('with point data', () => {
+        const sales = [10, 12, 14, 16, 18, 15, 12, 9];
+        const months = sales.map((_, i) => `2024-${String(i + 1).padStart(2, '0')}-01`);
+        const trend = (config: chartjs4.ChartConfiguration<chartjs4.ChartType, unknown[]>) => {
+            vi.spyOn(Math, 'random').mockReturnValue(0);
+            const plugins = { ...config.options?.plugins } as Record<string, object>;
+            plugins.chart2text = { introduction: false, ...plugins.chart2text };
+            draw({ ...config, options: { ...config.options, plugins } });
+            return description();
+        };
+        const linear = { scales: { x: { type: 'linear' as const } } };
+        const risingThenFalling =
+            'At units 2016, it starts at 10 and increases by about 2.0 per units, until reaching 18 at units 2020. ' +
+            'Finally, it decreases by about 3.0 per units, from 15 at units 2021 to 9.0 at units 2023.';
+
+        it('describes {x, y} points on a linear axis', () => {
+            const data = sales.map((y, i) => ({ x: 2016 + i, y }));
+            expect(trend({ type: 'line', data: { datasets: [{ data }] }, options: linear })).toBe(risingThenFalling);
+        });
+
+        it('describes [x, y] pairs, and objects read with parsing keys', () => {
+            const pairs = sales.map((y, i) => [2016 + i, y]);
+            expect(trend({ type: 'line', data: { datasets: [{ data: pairs }] }, options: linear })).toBe(
+                risingThenFalling,
+            );
+
+            document.body.innerHTML = '';
+            const rows = sales.map((amount, i) => ({ year: 2016 + i, amount }));
+            const parsing = { xAxisKey: 'year', yAxisKey: 'amount' };
+            expect(
+                trend({
+                    type: 'line',
+                    data: { datasets: [{ data: rows, parsing }] },
+                    options: linear,
+                }),
+            ).toBe(risingThenFalling);
+        });
+
+        it('describes points in order along the axis, with a gap where one is missing', () => {
+            const data = [
+                { x: 2020, y: 18 },
+                { x: 2016, y: 10 },
+                { x: 2017, y: 12 },
+                { x: 2018, y: null },
+                { x: 2019, y: 16 },
+                { x: 2021, y: 20 },
+            ];
+            expect(trend({ type: 'line', data: { datasets: [{ data }] }, options: linear })).toBe(
+                'At units 2016, it starts at 10 and increases by about 2.0 per units, until reaching 12 at units ' +
+                    '2017. The data resumes at units 2019 with a value of 16, then increases by about 2.0 per units ' +
+                    'to 20 at units 2021.',
+            );
+        });
+
+        it('describes a time axis in the unit of the data, as the axis shows dates', () => {
+            const data = sales.map((y, i) => ({ x: months[i], y }));
+            expect(
+                trend({ type: 'line', data: { datasets: [{ data }] }, options: { scales: { x: { type: 'time' } } } }),
+            ).toBe(
+                'At month Jan 2024, it starts at 10 and increases by about 2.0 per month, until reaching 18 at month ' +
+                    'May 2024. Finally, it decreases by about 3.0 per month, from 15 at month Jun 2024 to 9.0 at month ' +
+                    'Aug 2024.',
+            );
+        });
+
+        it("uses a time axis's own unit and the x unit in the options", () => {
+            const data = sales.map((y, i) => ({ x: `${2016 + i}-07-01`, y }));
+            const options = {
+                scales: { x: { type: 'time' as const, time: { unit: 'year' as const } } },
+                plugins: { chart2text: { xUnit: 'fiscal year' } },
+            };
+            expect(trend({ type: 'line', data: { datasets: [{ data }] }, options })).toMatch(
+                /^At fiscal year 2016, it starts at 10 and increases by about 2\.0 per fiscal year/,
+            );
+        });
+
+        it('describes {x, y} points on a category axis, and horizontal bars', () => {
+            const votes = [
+                { x: 'A', y: 5 },
+                { x: 'B', y: 20 },
+                { x: 'C', y: 10 },
+            ];
+            draw({ type: 'bar', data: { datasets: [{ label: 'Votes', data: votes }] } });
+            expect(description()).toContain('The values are: A at 5.0, B at 20, C at 10.');
+
+            document.body.innerHTML = '';
+            const sideways = votes.map(({ x, y }) => ({ x: y, y: x }));
+            draw({
+                type: 'bar',
+                data: { datasets: [{ label: 'Votes', data: sideways }] },
+                options: { indexAxis: 'y' },
+            });
+            expect(description()).toContain('The values are: A at 5.0, B at 20, C at 10.');
+        });
+
+        it('combines stacks of points on a time axis', () => {
+            const data = sales.map((y, i) => ({ x: months[i], y }));
+            const ones = months.map((x) => ({ x, y: 1 }));
+            expect(
+                trend({
+                    type: 'line',
+                    data: { datasets: [{ data }, { data: ones }] },
+                    options: {
+                        scales: { x: { type: 'time', stacked: true }, y: { stacked: true } },
+                        plugins: { chart2text: { combineStacks: true } },
+                    },
+                }),
+            ).toMatch(/^At month Jan 2024, it starts at 11 and increases by about 2\.0 per month, until reaching 19 /);
         });
     });
 

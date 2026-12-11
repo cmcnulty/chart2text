@@ -16,6 +16,8 @@ A Chart.js plugin that generates natural language descriptions for screen reader
 - Trend analysis using piecewise linear regression
 - Detects disconnected segments in data
 - Supports line, bar, and pie charts
+- Reads data in any form Chart.js accepts: values with labels, `{x, y}` points, `[x, y]` pairs, custom `parsing`
+  keys, and linear and time axes
 - Automatic pie chart sorting (largest to smallest)
 - Fully localizable template system
 - WCAG compliant ARIA attributes
@@ -251,6 +253,40 @@ new Chart(ctx, {
         },
     },
 });
+```
+
+### Point Data and Time Axes
+
+chart2text reads the values Chart.js has parsed, so data can be labels with values, `{x, y}` points, `[x, y]` pairs or
+objects read with `parsing` keys, and bar charts can be horizontal (`indexAxis: 'y'`). On a linear or time axis, points
+are described in order along the axis, and trends are measured with their x values.
+
+On a time axis, rates are per the axis's `time.unit`, or, when it has none, per the unit closest to the spacing of the
+data, so monthly data changes "per month". That unit is the `xUnit` unless you set one. Dates are written in the axis's
+`time.tooltipFormat`, or its display format for the unit (`Jan 2024` for months). Time axes need a
+[date adapter](https://www.chartjs.org/docs/latest/axes/cartesian/time.html#date-adapters), as they do in Chart.js.
+
+```javascript
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        datasets: [
+            {
+                label: 'Orders',
+                data: [
+                    { x: '2024-01-01', y: 120 },
+                    { x: '2024-02-01', y: 135 },
+                    { x: '2024-03-01', y: 160 },
+                ],
+            },
+        ],
+    },
+    options: {
+        scales: { x: { type: 'time' } },
+        plugins: { chart2text: {} },
+    },
+});
+// "... At month Jan 2024, it starts at 120 and increases by about 20 per month, until reaching 160 at month Mar 2024."
 ```
 
 ## Template System
