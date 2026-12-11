@@ -1,5 +1,5 @@
-import { describeBarChart } from '../bar';
-import { Chart2TextOptions } from '../../types';
+import { describeBarChart } from '../src/descriptors/bar';
+import { Chart2TextOptions } from '../src/types';
 
 describe('describeBarChart', () => {
     const defaultOptions: Chart2TextOptions = {

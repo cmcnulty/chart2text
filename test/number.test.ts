@@ -1,5 +1,5 @@
-import { formatNumber } from '../number';
-import { Chart2TextOptions } from '../../types';
+import { formatNumber } from '../src/formatters/number';
+import { Chart2TextOptions } from '../src/types';
 
 describe('formatNumber', () => {
     describe('currency formatting', () => {

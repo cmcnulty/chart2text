@@ -1,5 +1,5 @@
-import { describeLineChart } from '../line';
-import { Chart2TextOptions } from '../../types';
+import { describeLineChart } from '../src/descriptors/line';
+import { Chart2TextOptions } from '../src/types';
 import * as segreg from 'segreg';
 
 // Mock segreg

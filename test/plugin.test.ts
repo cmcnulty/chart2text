@@ -1,5 +1,5 @@
 import type { Plugin } from 'chart.js';
-import { chart2text } from '../plugin';
+import { chart2text } from '../src/plugin';
 
 describe('chart2text plugin', () => {
     describe('plugin structure', () => {
