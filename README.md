@@ -245,6 +245,8 @@ new Chart(ctx, {
         plugins: {
             chart2text: {
                 combineStacks: true,
+                // What to call the totals (the default is "Total")
+                templates: { general: { datasetLabel: 'Total revenue' } },
             },
         },
     },
@@ -254,6 +256,9 @@ new Chart(ctx, {
 ## Template System
 
 All text is generated from templates. No English is hardcoded in the logic.
+
+Custom templates only need the ones you want to change: any template you leave out, in any category, uses the English
+one. To leave a sentence out, set its template to `''`.
 
 ### Template Categories
 
@@ -281,6 +286,8 @@ All text is generated from templates. No English is hardcoded in the logic.
 **General**:
 
 - `seriesLabel` - Default label for unnamed datasets
+- `datasetLabel` - Name for the totals with `combineStacks`, and for a dataset with no label (default `Total`)
+- `barChartLabel`, `pieChartLabel` - The chart type in categorical descriptions (defaults `bar chart`, `pie chart`)
 - `chartLabel` - Canvas `aria-label` (default `{title} with {count} data series.`)
 - `listPair`, `listMany` - How lists are joined (defaults `{first} and {second}`, `{rest}, and {last}`)
 - `stackIncludes`, `stackHiddenOne`, `stackHiddenMany` - With `combineStacks`, an opt-in sentence after the introduction naming the parts in the total and any hidden ones, e.g. `It includes {datasets}.` / `{datasets} is hidden.` Parts that are zero everywhere aren't named.

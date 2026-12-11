@@ -3,6 +3,7 @@ import type { Chart2TextOptions } from './types.js';
 import { describeLineChart } from './descriptors/line.js';
 import { describeBarChart } from './descriptors/bar.js';
 import { englishTemplates } from './templates/en.js';
+import { templatesWithDefaults } from './templates/defaults.js';
 
 /**
  * Per-chart state. The canvas is captured at init because Chart.js sets
@@ -183,7 +184,7 @@ export const chart2text: Plugin = {
             state.ownsRole = !canvas.hasAttribute('role');
         }
 
-        const generalTemplatesForLabel = options.templates?.general || englishTemplates.general;
+        const generalTemplatesForLabel = templatesWithDefaults(options.templates).general;
 
         // Generate a brief summary for aria-label (keep this short)
         if (state.ownsLabel) {
@@ -242,7 +243,7 @@ export const chart2text: Plugin = {
 
             // Generate a single description for the combined data
             const chartType = (chart.config as any).type;
-            const generalTemplates = options.templates?.general || englishTemplates.general;
+            const generalTemplates = templatesWithDefaults(options.templates).general;
             const datasetLabelTemplate = generalTemplates?.datasetLabel;
             const stackedLabel =
                 typeof datasetLabelTemplate === 'string' ? datasetLabelTemplate : datasetLabelTemplate?.[0] || 'Total';
@@ -286,7 +287,7 @@ export const chart2text: Plugin = {
 
             // Add multi-dataset introduction if enabled and multiple datasets exist
             if (shouldIncludeMultiDatasetIntro) {
-                const generalTemplates = options.templates?.general || englishTemplates.general;
+                const generalTemplates = templatesWithDefaults(options.templates).general;
                 const seriesTemplate = generalTemplates?.seriesLabel;
                 const seriesLabelTemplate =
                     typeof seriesTemplate === 'string' ? seriesTemplate : seriesTemplate?.[0] || 'Series {number}';
@@ -300,7 +301,7 @@ export const chart2text: Plugin = {
                     .filter((label) => label !== null) as string[];
 
                 if (datasetLabels.length > 0) {
-                    const templates = options.templates?.multiDataset || englishTemplates.multiDataset;
+                    const templates = templatesWithDefaults(options.templates).multiDataset;
                     const introTemplate = templates?.introduction;
 
                     if (introTemplate) {
@@ -327,7 +328,7 @@ export const chart2text: Plugin = {
                     return;
                 }
 
-                const generalTemplates = options.templates?.general || englishTemplates.general;
+                const generalTemplates = templatesWithDefaults(options.templates).general;
                 const seriesTemplate = generalTemplates?.seriesLabel;
                 const seriesLabelTemplate =
                     typeof seriesTemplate === 'string' ? seriesTemplate : seriesTemplate?.[0] || 'Series {number}';

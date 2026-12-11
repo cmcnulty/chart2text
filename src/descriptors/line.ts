@@ -1,7 +1,7 @@
 import { piecewise, adjustSegmentsToSnapIntersections, FittedSegment } from 'segreg';
 import type { Chart2TextOptions, TemplateValues } from '../types.js';
 import { formatNumber } from '../formatters/number.js';
-import { englishTemplates } from '../templates/en.js';
+import { templatesWithDefaults } from '../templates/defaults.js';
 
 /**
  * Classifies the slope type based on its value
@@ -93,7 +93,7 @@ export function describeLineChart(
     }
 
     // Get dataset label from parameter, or fall back to template, or use 'data' as last resort
-    const generalTemplates = options.templates?.general || englishTemplates.general;
+    const generalTemplates = templatesWithDefaults(options.templates).general;
     const templateLabel =
         typeof generalTemplates?.datasetLabel === 'string'
             ? generalTemplates.datasetLabel
@@ -143,7 +143,7 @@ export function describeLineChart(
     };
 
     // Use templates from options or fall back to English
-    const templates = options.templates || englishTemplates;
+    const templates = templatesWithDefaults(options.templates);
 
     // Track used templates to avoid immediate repetition
     const usedTemplates = new Set<string>();

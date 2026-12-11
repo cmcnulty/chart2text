@@ -62,6 +62,28 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
         expect(description()).toContain('The highest value is B at 20');
     });
 
+    it('describes stacked totals under a custom name, keeping the other templates', () => {
+        draw({
+            type: 'bar',
+            data: {
+                labels: ['Q1', 'Q2'],
+                datasets: [
+                    { label: 'Software', data: [30, 40] },
+                    { label: 'Hardware', data: [20, 25] },
+                ],
+            },
+            options: {
+                scales: { x: { stacked: true }, y: { stacked: true } },
+                plugins: {
+                    chart2text: { combineStacks: true, templates: { general: { datasetLabel: 'Total revenue' } } },
+                },
+            },
+        });
+
+        expect(description()).toMatch(/^This bar chart shows Total revenue\./);
+        expect(description()).toContain('The highest value is Q2 at 65');
+    });
+
     it('updates the description when the data changes', () => {
         const chart = draw({
             type: 'bar',

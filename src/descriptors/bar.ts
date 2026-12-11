@@ -1,6 +1,7 @@
 import type { Chart2TextOptions } from '../types.js';
 import { formatNumber } from '../formatters/number.js';
 import { englishTemplates } from '../templates/en.js';
+import { templatesWithDefaults } from '../templates/defaults.js';
 
 /**
  * Fills in a template with the provided values
@@ -39,7 +40,7 @@ export function describeBarChart(
     }
 
     // Get dataset label from parameter, or fall back to template, or use 'data' as last resort
-    const generalTemplates = options.templates?.general || englishTemplates.general;
+    const generalTemplates = templatesWithDefaults(options.templates).general;
     const templateLabel =
         typeof generalTemplates?.datasetLabel === 'string'
             ? generalTemplates.datasetLabel
@@ -48,7 +49,7 @@ export function describeBarChart(
     const yAxisCurrency = options.yAxisCurrency;
 
     // Use templates from options or fall back to English
-    const templates = options.templates?.categorical || englishTemplates.categorical;
+    const templates = templatesWithDefaults(options.templates).categorical;
     if (!templates) {
         return 'No templates available for categorical description.';
     }
