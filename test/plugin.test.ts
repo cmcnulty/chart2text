@@ -1,5 +1,12 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Plugin } from 'chart.js';
-import { chart2text } from '../src/plugin';
+import { chart2text } from '../src/plugin.js';
+
+// These tests check the plugin's own behavior, so the regression finds no trend. test/charts.test.ts uses the real one.
+vi.mock('segreg', () => ({
+    piecewise: vi.fn(() => ({ segments: [] })),
+    adjustSegmentsToSnapIntersections: vi.fn((segments: unknown[]) => segments),
+}));
 
 describe('chart2text plugin', () => {
     describe('plugin structure', () => {
@@ -8,7 +15,7 @@ describe('chart2text plugin', () => {
         });
 
         it('should be typed exactly as Chart.js plugin lists expect', () => {
-            // Compile-time check (ts-jest type-checks tests). A narrower type, like
+            // Compile-time check (`npm run typecheck` checks the tests). A narrower type, like
             // Plugin<'line' | 'bar' | 'pie', Chart2TextOptions>, made TypeScript's acceptance of `plugins: [chart2text]`
             // depend on the order it checked files in, so require the exact type rather than mere assignability.
             type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
@@ -101,7 +108,7 @@ describe('chart2text plugin', () => {
                 config: {
                     type: 'bar',
                 },
-                isDatasetVisible: jest.fn(() => true),
+                isDatasetVisible: vi.fn(() => true),
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, {});
@@ -133,7 +140,7 @@ describe('chart2text plugin', () => {
                 config: {
                     type: 'bar',
                 },
-                isDatasetVisible: jest.fn(() => true),
+                isDatasetVisible: vi.fn(() => true),
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, {});
@@ -205,7 +212,7 @@ describe('chart2text plugin', () => {
                 config: {
                     type: 'bar',
                 },
-                isDatasetVisible: jest.fn(() => true),
+                isDatasetVisible: vi.fn(() => true),
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, { combineStacks: true });
@@ -238,7 +245,7 @@ describe('chart2text plugin', () => {
                 config: {
                     type: 'bar',
                 },
-                isDatasetVisible: jest.fn(() => true),
+                isDatasetVisible: vi.fn(() => true),
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, { combineStacks: false });
@@ -268,7 +275,7 @@ describe('chart2text plugin', () => {
                     ],
                 },
                 config: { type: 'bar' },
-                isDatasetVisible: jest.fn((index) => index !== 1), // Product B (index 1) is hidden
+                isDatasetVisible: vi.fn((index) => index !== 1), // Product B (index 1) is hidden
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, {});
@@ -304,7 +311,7 @@ describe('chart2text plugin', () => {
                     ],
                 },
                 config: { type: 'line' },
-                isDatasetVisible: jest.fn((index) => index !== 1), // Expenses (index 1) is hidden
+                isDatasetVisible: vi.fn((index) => index !== 1), // Expenses (index 1) is hidden
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, { multiDatasetIntroduction: true });
@@ -342,7 +349,7 @@ describe('chart2text plugin', () => {
                     ],
                 },
                 config: { type: 'bar' },
-                isDatasetVisible: jest.fn((index) => index === 0 || isDataset1Visible),
+                isDatasetVisible: vi.fn((index) => index === 0 || isDataset1Visible),
             } as any;
 
             // First render - all datasets visible
@@ -389,8 +396,8 @@ describe('chart2text plugin', () => {
                     ],
                 },
                 config: { type: 'pie' },
-                isDatasetVisible: jest.fn(() => true),
-                getDataVisibility: jest.fn((index) => index !== 2), // Sales (index 2) is hidden
+                isDatasetVisible: vi.fn(() => true),
+                getDataVisibility: vi.fn((index) => index !== 2), // Sales (index 2) is hidden
             } as any;
 
             chart2text.afterUpdate?.(mockChart, { mode: 'default' as const }, {});
@@ -522,7 +529,7 @@ describe('chart2text plugin', () => {
                     datasets: [{ label: '<b>Sales</b>', data: [10, 20] }],
                 },
                 config: { type: 'bar' },
-                isDatasetVisible: jest.fn(() => true),
+                isDatasetVisible: vi.fn(() => true),
             }) as any;
 
         beforeEach(() => {
@@ -612,7 +619,7 @@ describe('chart2text plugin', () => {
                     datasets: [{ label: 'Test', data: [10, 20] }],
                 },
                 config: { type: 'bar' },
-                isDatasetVisible: jest.fn(() => true),
+                isDatasetVisible: vi.fn(() => true),
                 ...extra,
             }) as any;
 
@@ -682,7 +689,7 @@ describe('chart2text plugin', () => {
                     datasets: [{ label: 'Test', data: [10, 20] }],
                 },
                 config: { type: 'bar' },
-                isDatasetVisible: jest.fn(() => true),
+                isDatasetVisible: vi.fn(() => true),
             }) as any;
 
         // Mirrors Chart.js's destroy(), which nulls chart.canvas before afterDestroy

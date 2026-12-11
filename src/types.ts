@@ -1,4 +1,4 @@
-import { Plugin } from 'chart.js';
+import type { Plugin } from 'chart.js';
 
 /**
  * Configuration options for chart2text plugin

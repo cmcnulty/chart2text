@@ -1,4 +1,4 @@
-import { TemplateSet } from '../types';
+import type { TemplateSet } from '../types.js';
 
 /**
  * English language templates for chart descriptions

@@ -1,4 +1,4 @@
-import { Chart2TextOptions } from '../types';
+import type { Chart2TextOptions } from '../types.js';
 
 /**
  * Formats a number according to the provided options

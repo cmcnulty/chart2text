@@ -1,6 +1,6 @@
-import { Chart2TextOptions } from '../types';
-import { formatNumber } from '../formatters/number';
-import { englishTemplates } from '../templates/en';
+import type { Chart2TextOptions } from '../types.js';
+import { formatNumber } from '../formatters/number.js';
+import { englishTemplates } from '../templates/en.js';
 
 /**
  * Fills in a template with the provided values

@@ -1,7 +1,7 @@
 import { piecewise, adjustSegmentsToSnapIntersections, FittedSegment } from 'segreg';
-import { Chart2TextOptions, TemplateValues } from '../types';
-import { formatNumber } from '../formatters/number';
-import { englishTemplates } from '../templates/en';
+import type { Chart2TextOptions, TemplateValues } from '../types.js';
+import { formatNumber } from '../formatters/number.js';
+import { englishTemplates } from '../templates/en.js';
 
 /**
  * Classifies the slope type based on its value

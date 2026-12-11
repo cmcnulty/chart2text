@@ -1,8 +1,8 @@
-import { Chart, Plugin } from 'chart.js';
-import { Chart2TextOptions } from './types';
-import { describeLineChart } from './descriptors/line';
-import { describeBarChart } from './descriptors/bar';
-import { englishTemplates } from './templates/en';
+import type { Chart, Plugin } from 'chart.js';
+import type { Chart2TextOptions } from './types.js';
+import { describeLineChart } from './descriptors/line.js';
+import { describeBarChart } from './descriptors/bar.js';
+import { englishTemplates } from './templates/en.js';
 
 /**
  * Per-chart state. The canvas is captured at init because Chart.js sets
@@ -142,7 +142,7 @@ export const chart2text: Plugin = {
     /**
      * Initialize the plugin before chart is created
      */
-    beforeInit(chart: Chart, args: any, options: Chart2TextOptions) {
+    beforeInit(chart: Chart) {
         const { canvas } = getState(chart);
 
         // Generate a unique ID for the canvas if it doesn't have one
@@ -259,7 +259,7 @@ export const chart2text: Plugin = {
             }
 
             // Generate description based on chosen mode
-            let description = '';
+            let description: string;
             const stackParts = describeStackParts(chart, options);
             if (useMode === 'trend') {
                 description = describeLineChart(labels, combinedData, options, stackedLabel, stackParts);
@@ -347,7 +347,7 @@ export const chart2text: Plugin = {
                 }
 
                 // Generate description based on chosen mode
-                let description = '';
+                let description: string;
                 let xScale = chart.data.labels as any[];
                 let yScale = dataset.data as any[];
 

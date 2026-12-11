@@ -1,5 +1,6 @@
-import { describeBarChart } from '../src/descriptors/bar';
-import { Chart2TextOptions } from '../src/types';
+import { describe, expect, it } from 'vitest';
+import { describeBarChart } from '../src/descriptors/bar.js';
+import type { Chart2TextOptions } from '../src/types.js';
 
 describe('describeBarChart', () => {
     const defaultOptions: Chart2TextOptions = {

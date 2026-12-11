@@ -1,9 +1,21 @@
-import { describeLineChart } from '../src/descriptors/line';
-import { Chart2TextOptions } from '../src/types';
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { describeLineChart } from '../src/descriptors/line.js';
+import type { Chart2TextOptions } from '../src/types.js';
 import * as segreg from 'segreg';
 
-// Mock segreg
-jest.mock('segreg');
+// Each test sets the regression's result. The segments here are written with fromInclusive/toInclusive, which the
+// snap step turns into start_t/end_t.
+type MockSegment = { start_t?: number; end_t?: number; fromInclusive?: number; toInclusive?: number };
+vi.mock('segreg', () => ({
+    piecewise: vi.fn(() => ({ segments: [] })),
+    adjustSegmentsToSnapIntersections: vi.fn((segments: MockSegment[]) =>
+        segments.map((seg) => ({
+            ...seg,
+            start_t: seg.fromInclusive ?? seg.start_t,
+            end_t: seg.toInclusive ?? seg.end_t,
+        })),
+    ),
+}));
 
 describe('describeLineChart', () => {
     const defaultOptions: Chart2TextOptions = {
@@ -17,7 +29,7 @@ describe('describeLineChart', () => {
     const defaultLabel = 'Test Data';
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     describe('basic functionality', () => {
@@ -34,7 +46,7 @@ describe('describeLineChart', () => {
             const labels = [2020];
             const values = [100];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [],
             });
 
@@ -48,7 +60,7 @@ describe('describeLineChart', () => {
             const labels = [2020, 2021, 2022];
             const values = [100, 150, 200];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [],
             });
 
@@ -67,7 +79,7 @@ describe('describeLineChart', () => {
             const labels = [2020, 2021, 2022, 2023];
             const values = [100, 150, 200, 250];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -94,7 +106,7 @@ describe('describeLineChart', () => {
             const labels = [2020, 2021, 2022];
             const values = [300, 200, 100];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -120,7 +132,7 @@ describe('describeLineChart', () => {
             const labels = [2020, 2021, 2022];
             const values = [100, 100, 100];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -147,7 +159,7 @@ describe('describeLineChart', () => {
             const labels = [2020, 2021, 2022, 2023, 2024];
             const values = [100, 150, 200, 180, 160];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -183,7 +195,7 @@ describe('describeLineChart', () => {
             const labels = [1, 2, 3, 4, 5, 6];
             const values = [10, 20, 30, 30, 30, 20];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 0,
@@ -229,7 +241,7 @@ describe('describeLineChart', () => {
             const labels = ['Jan', 'Feb', 'Mar', 'Apr'];
             const values = [100, 150, 200, 250];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 0,
@@ -255,7 +267,7 @@ describe('describeLineChart', () => {
             const labels = ['2020', '2021', '2022'];
             const values = [100, 150, 200];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -286,7 +298,7 @@ describe('describeLineChart', () => {
                 yAxisCurrency: 'USD',
             };
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -316,7 +328,7 @@ describe('describeLineChart', () => {
                 xUnit: 'month',
             };
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -344,7 +356,7 @@ describe('describeLineChart', () => {
                 yUnit: 'widgets',
             };
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -373,7 +385,7 @@ describe('describeLineChart', () => {
             const labels = [2020, 2021, 2022];
             const values = [100, 100.1, 100.2];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -397,7 +409,7 @@ describe('describeLineChart', () => {
             const labels = [2020, 2021, 2022];
             const values = [-100, -50, 0];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -422,7 +434,7 @@ describe('describeLineChart', () => {
             const labels = [2020, 2021, 2022];
             const values = [1000000, 2000000, 3000000];
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -449,7 +461,7 @@ describe('describeLineChart', () => {
             const values = [100, 150, 200, 250];
 
             // Simulate disconnected segments with a large gap
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 0,
@@ -490,7 +502,7 @@ describe('describeLineChart', () => {
                 useRounding: true,
             };
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,
@@ -520,7 +532,7 @@ describe('describeLineChart', () => {
                 precision: 2,
             };
 
-            (segreg.piecewise as jest.Mock).mockReturnValue({
+            (segreg.piecewise as Mock).mockReturnValue({
                 segments: [
                     {
                         fromInclusive: 2020,

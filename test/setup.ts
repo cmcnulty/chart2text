@@ -1,56 +1,33 @@
 /**
- * Test setup file for Jest
- * Configures global test environment and provides common utilities
+ * Stand-ins for the browser APIs Chart.js needs that jsdom doesn't have, so tests can create real charts.
  */
 
-// @ts-nocheck
-
-// Mock segreg library
-jest.mock('segreg', () => ({
-    piecewise: jest.fn(() => ({ segments: [] })),
-    adjustSegmentsToSnapIntersections: jest.fn((segments) =>
-        segments.map((seg) => ({
-            ...seg,
-            start_t: seg.fromInclusive !== undefined ? seg.fromInclusive : seg.start_t,
-            end_t: seg.toInclusive !== undefined ? seg.toInclusive : seg.end_t,
-        })),
-    ),
-    FittedSegment: class FittedSegment {},
-}));
-
-// Mock canvas for Chart.js in JSDOM environment
-if (typeof HTMLCanvasElement !== 'undefined') {
-    HTMLCanvasElement.prototype.getContext = jest.fn(() => ({
-        fillRect: jest.fn(),
-        clearRect: jest.fn(),
-        getImageData: jest.fn(),
-        putImageData: jest.fn(),
-        createImageData: jest.fn(),
-        setTransform: jest.fn(),
-        drawImage: jest.fn(),
-        save: jest.fn(),
-        fillText: jest.fn(),
-        restore: jest.fn(),
-        beginPath: jest.fn(),
-        moveTo: jest.fn(),
-        lineTo: jest.fn(),
-        closePath: jest.fn(),
-        stroke: jest.fn(),
-        translate: jest.fn(),
-        scale: jest.fn(),
-        rotate: jest.fn(),
-        arc: jest.fn(),
-        fill: jest.fn(),
-        measureText: jest.fn(() => ({ width: 0 })),
-        transform: jest.fn(),
-        rect: jest.fn(),
-        clip: jest.fn(),
-    }));
+// A 2D context that accepts every drawing call and does nothing. Chart.js checks that the context belongs to its
+// canvas, and measureText needs a result to lay out labels.
+function fakeContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+    return new Proxy({} as CanvasRenderingContext2D, {
+        get: (_target, property) => {
+            if (property === 'canvas') return canvas;
+            if (property === 'measureText') return () => ({ width: 0 });
+            if (property === 'getImageData' || property === 'createImageData') return () => ({ data: [] });
+            if (property === 'getLineDash') return () => [];
+            return () => undefined;
+        },
+        set: () => true,
+    });
 }
+const contexts = new WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>();
+HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement) {
+    let context = contexts.get(this);
+    if (!context) {
+        context = fakeContext(this);
+        contexts.set(this, context);
+    }
+    return context;
+} as unknown as HTMLCanvasElement['getContext'];
 
-// Add ResizeObserver mock (needed for Chart.js)
-global.ResizeObserver = jest.fn().mockImplementation(() => ({
-    observe: jest.fn(),
-    unobserve: jest.fn(),
-    disconnect: jest.fn(),
-}));
+globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+};

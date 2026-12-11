@@ -1,5 +1,6 @@
-import { formatNumber } from '../src/formatters/number';
-import { Chart2TextOptions } from '../src/types';
+import { describe, expect, it } from 'vitest';
+import { formatNumber } from '../src/formatters/number.js';
+import type { Chart2TextOptions } from '../src/types.js';
 
 describe('formatNumber', () => {
     describe('currency formatting', () => {
