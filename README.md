@@ -35,24 +35,26 @@ Chart.register(chart2text);
 
 const ctx = document.getElementById('myChart');
 new Chart(ctx, {
-  type: 'line',
-  data: {
-    labels: ['2020', '2021', '2022', '2023'],
-    datasets: [{
-      label: 'Revenue',
-      data: [50000, 65000, 72000, 85000]
-    }]
-  },
-  options: {
-    plugins: {
-      chart2text: {
-        enabled: true,
-        xUnit: 'year',
-        yUnit: 'dollars',
-        yAxisCurrency: 'USD'
-      }
-    }
-  }
+    type: 'line',
+    data: {
+        labels: ['2020', '2021', '2022', '2023'],
+        datasets: [
+            {
+                label: 'Revenue',
+                data: [50000, 65000, 72000, 85000],
+            },
+        ],
+    },
+    options: {
+        plugins: {
+            chart2text: {
+                enabled: true,
+                xUnit: 'year',
+                yUnit: 'dollars',
+                yAxisCurrency: 'USD',
+            },
+        },
+    },
 });
 ```
 
@@ -66,25 +68,27 @@ Generated description:
 
 ```javascript
 new Chart(ctx, {
-  type: 'line',
-  data: {
-    labels: [55, 60, 65, 70],
-    datasets: [{
-      label: 'Retirement Income',
-      data: [2500, 3200, 4000, 4500]
-    }]
-  },
-  options: {
-    plugins: {
-      chart2text: {
-        datasetLabel: 'Monthly Retirement Income',
-        xUnit: 'age',
-        yUnit: 'dollars',
-        yAxisCurrency: 'USD',
-        useRounding: true
-      }
-    }
-  }
+    type: 'line',
+    data: {
+        labels: [55, 60, 65, 70],
+        datasets: [
+            {
+                label: 'Retirement Income',
+                data: [2500, 3200, 4000, 4500],
+            },
+        ],
+    },
+    options: {
+        plugins: {
+            chart2text: {
+                datasetLabel: 'Monthly Retirement Income',
+                xUnit: 'age',
+                yUnit: 'dollars',
+                yAxisCurrency: 'USD',
+                useRounding: true,
+            },
+        },
+    },
 });
 ```
 
@@ -92,22 +96,24 @@ new Chart(ctx, {
 
 ```javascript
 new Chart(ctx, {
-  type: 'bar',
-  data: {
-    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
-    datasets: [{
-      label: 'Sales by Quarter',
-      data: [45000, 52000, 48000, 61000]
-    }]
-  },
-  options: {
-    plugins: {
-      chart2text: {
-        datasetLabel: 'Quarterly Sales',
-        yAxisCurrency: 'USD'
-      }
-    }
-  }
+    type: 'bar',
+    data: {
+        labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+        datasets: [
+            {
+                label: 'Sales by Quarter',
+                data: [45000, 52000, 48000, 61000],
+            },
+        ],
+    },
+    options: {
+        plugins: {
+            chart2text: {
+                datasetLabel: 'Quarterly Sales',
+                yAxisCurrency: 'USD',
+            },
+        },
+    },
 });
 ```
 
@@ -121,25 +127,27 @@ For sequential data (time series, ages), use `descriptor: 'trend'`:
 
 ```javascript
 new Chart(ctx, {
-  type: 'bar',
-  data: {
-    labels: [55, 60, 65, 70, 75],
-    datasets: [{
-      label: 'Retirement Balance',
-      data: [150000, 225000, 320000, 385000, 420000]
-    }]
-  },
-  options: {
-    plugins: {
-      chart2text: {
-        descriptor: 'trend',
-        datasetLabel: 'Retirement Balance',
-        xUnit: 'age',
-        yUnit: 'dollars',
-        yAxisCurrency: 'USD'
-      }
-    }
-  }
+    type: 'bar',
+    data: {
+        labels: [55, 60, 65, 70, 75],
+        datasets: [
+            {
+                label: 'Retirement Balance',
+                data: [150000, 225000, 320000, 385000, 420000],
+            },
+        ],
+    },
+    options: {
+        plugins: {
+            chart2text: {
+                descriptor: 'trend',
+                datasetLabel: 'Retirement Balance',
+                xUnit: 'age',
+                yUnit: 'dollars',
+                yAxisCurrency: 'USD',
+            },
+        },
+    },
 });
 ```
 
@@ -147,61 +155,61 @@ new Chart(ctx, {
 
 ```javascript
 new Chart(ctx, {
-  type: 'line',
-  data: { /* ... */ },
-  options: {
-    plugins: {
-      chart2text: {
-        templates: {
-          introduction: 'The data shows {datasetLabel} over {xUnit}.',
-          firstSegment: {
-            increasing: 'Beginning at {startY}, it increases to {endY}.',
-            decreasing: 'Beginning at {startY}, it decreases to {endY}.',
-            flat: 'It stays constant at {startY}.'
-          }
-        }
-      }
-    }
-  }
+    type: 'line',
+    data: {/* ... */},
+    options: {
+        plugins: {
+            chart2text: {
+                templates: {
+                    introduction: 'The data shows {datasetLabel} over {xUnit}.',
+                    firstSegment: {
+                        increasing: 'Beginning at {startY}, it increases to {endY}.',
+                        decreasing: 'Beginning at {startY}, it decreases to {endY}.',
+                        flat: 'It stays constant at {startY}.',
+                    },
+                },
+            },
+        },
+    },
 });
 ```
 
 ## Configuration Options
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `enabled` | `boolean` | `true` | Enable/disable the plugin |
-| `descriptor` | `'auto'` \| `'trend'` \| `'categorical'` | `'auto'` | Description strategy |
-| `multiDatasetIntroduction` | `boolean` | `true` | List all datasets before describing each |
-| `sortPieSlices` | `boolean` | `true` | Sort pie slices largest to smallest |
-| `maxListedValues` | `number` | `5` | Categorical descriptions list every value up to this many categories, otherwise only notable ones |
-| `combineStacks` | `boolean` | `false` | Combine stacked datasets into totals |
-| `locale` | `string` | `'en'` | Locale for number formatting |
-| `datasetLabel` | `string` | `'data'` | Label for the dataset |
-| `xUnit` | `string` | `'units'` | Unit name for x-axis |
-| `yUnit` | `string` | `'units'` | Unit name for y-axis |
-| `xAxisCurrency` | `string` | `undefined` | Currency code for x-axis |
-| `yAxisCurrency` | `string` | `undefined` | Currency code for y-axis |
-| `useRounding` | `boolean` | `true` | Use natural rounding for readability; currency amounts of 1 or more drop minor units (`$1,234`, not `$1,234.56`) |
-| `precision` | `number` | `2` | Decimal places when rounding disabled (currency defaults to its own, e.g. 2 for USD) |
-| `variationStrategy` | `'random'` \| `'sequential'` | `'random'` | Template variation selection |
-| `templates` | `TemplateSet` | Built-in | Custom template overrides |
-| `descriptionElement` | `HTMLElement` | `undefined` | Element to write the description into (e.g. a paragraph in a visible `<details>`); by default a visually hidden `div` is created after the canvas |
+| Option                     | Type                                     | Default     | Description                                                                                                                                       |
+| -------------------------- | ---------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                  | `boolean`                                | `true`      | Enable/disable the plugin                                                                                                                         |
+| `descriptor`               | `'auto'` \| `'trend'` \| `'categorical'` | `'auto'`    | Description strategy                                                                                                                              |
+| `multiDatasetIntroduction` | `boolean`                                | `true`      | List all datasets before describing each                                                                                                          |
+| `sortPieSlices`            | `boolean`                                | `true`      | Sort pie slices largest to smallest                                                                                                               |
+| `maxListedValues`          | `number`                                 | `5`         | Categorical descriptions list every value up to this many categories, otherwise only notable ones                                                 |
+| `combineStacks`            | `boolean`                                | `false`     | Combine stacked datasets into totals                                                                                                              |
+| `locale`                   | `string`                                 | `'en'`      | Locale for number formatting                                                                                                                      |
+| `datasetLabel`             | `string`                                 | `'data'`    | Label for the dataset                                                                                                                             |
+| `xUnit`                    | `string`                                 | `'units'`   | Unit name for x-axis                                                                                                                              |
+| `yUnit`                    | `string`                                 | `'units'`   | Unit name for y-axis                                                                                                                              |
+| `xAxisCurrency`            | `string`                                 | `undefined` | Currency code for x-axis                                                                                                                          |
+| `yAxisCurrency`            | `string`                                 | `undefined` | Currency code for y-axis                                                                                                                          |
+| `useRounding`              | `boolean`                                | `true`      | Use natural rounding for readability; currency amounts of 1 or more drop minor units (`$1,234`, not `$1,234.56`)                                  |
+| `precision`                | `number`                                 | `2`         | Decimal places when rounding disabled (currency defaults to its own, e.g. 2 for USD)                                                              |
+| `variationStrategy`        | `'random'` \| `'sequential'`             | `'random'`  | Template variation selection                                                                                                                      |
+| `templates`                | `TemplateSet`                            | Built-in    | Custom template overrides                                                                                                                         |
+| `descriptionElement`       | `HTMLElement`                            | `undefined` | Element to write the description into (e.g. a paragraph in a visible `<details>`); by default a visually hidden `div` is created after the canvas |
 
 ### Description Modes
 
 The `descriptor` option controls analysis strategy:
 
 - **`'auto'`** (default):
-  - Line charts: trend analysis
-  - Bar/Pie charts: categorical description
+    - Line charts: trend analysis
+    - Bar/Pie charts: categorical description
 
 - **`'trend'`**: Use piecewise regression
-  - Best for sequential data (years, ages, time series)
-  - Describes trends and rates of change
+    - Best for sequential data (years, ages, time series)
+    - Describes trends and rates of change
 
 - **`'categorical'`**: Describe min/max and list values
-  - Best for independent categories (regions, products)
+    - Best for independent categories (regions, products)
 
 ### Stacked Charts
 
@@ -209,26 +217,26 @@ For stacked bar/area charts, use `combineStacks: true` to describe totals instea
 
 ```javascript
 new Chart(ctx, {
-  type: 'bar',
-  data: {
-    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
-    datasets: [
-      { label: 'Product A', data: [30, 40, 35, 50] },
-      { label: 'Product B', data: [20, 25, 30, 35] }
-    ]
-  },
-  options: {
-    scales: {
-      x: { stacked: true },
-      y: { stacked: true }
+    type: 'bar',
+    data: {
+        labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+        datasets: [
+            { label: 'Product A', data: [30, 40, 35, 50] },
+            { label: 'Product B', data: [20, 25, 30, 35] },
+        ],
     },
-    plugins: {
-      chart2text: {
-        combineStacks: true,
-        datasetLabel: 'Total Quarterly Revenue'
-      }
-    }
-  }
+    options: {
+        scales: {
+            x: { stacked: true },
+            y: { stacked: true },
+        },
+        plugins: {
+            chart2text: {
+                combineStacks: true,
+                datasetLabel: 'Total Quarterly Revenue',
+            },
+        },
+    },
 });
 ```
 
@@ -239,6 +247,7 @@ All text is generated from templates. No English is hardcoded in the logic.
 ### Template Categories
 
 **Trend Analysis** (line charts):
+
 - `introduction` - Chart introduction
 - `firstSegment` - First trend segment
 - `subsequentSegment` - Middle segments
@@ -246,6 +255,7 @@ All text is generated from templates. No English is hardcoded in the logic.
 - `finalSegment` - Final segment
 
 **Categorical** (bar/pie charts):
+
 - `chartIntroduction` - Chart type and dataset
 - `categoryCount` - Number of categories
 - `valueRange` - Min/max range
@@ -254,9 +264,11 @@ All text is generated from templates. No English is hardcoded in the logic.
 - `valuePair` - One entry in a value list (default `{label} at {value}`)
 
 **Multi-Dataset**:
+
 - `introduction` - Lists all datasets
 
 **General**:
+
 - `seriesLabel` - Default label for unnamed datasets
 - `chartLabel` - Canvas `aria-label` (default `{title} with {count} data series.`)
 - `listPair`, `listMany` - How lists are joined (defaults `{first} and {second}`, `{rest}, and {last}`)
@@ -286,21 +298,22 @@ Follows WCAG 2.1 Level AA:
 
 ```css
 .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 ```
 
 ## How It Works
 
 **Trend Analysis** (line charts, optional for bar charts):
+
 1. Performs piecewise linear regression via `segreg` library
 2. Maps regression results back to original labels
 3. Uses actual data values (never fitted/interpolated)
@@ -308,6 +321,7 @@ Follows WCAG 2.1 Level AA:
 5. Detects disconnected segments
 
 **Categorical** (bar/pie charts):
+
 1. Finds min/max values
 2. Lists all values if ≤5 categories
 3. For pie: sorts by size, shows top 3 if >5 slices
@@ -316,6 +330,7 @@ Follows WCAG 2.1 Level AA:
 ## Examples
 
 See **[live demo](https://cmcnulty.github.io/chart2text)** or `/demo` directory for:
+
 - Basic line chart
 - Multi-dataset line chart
 - Categorical bar chart
