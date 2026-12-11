@@ -3,6 +3,7 @@ import type { Chart2TextOptions, TemplateValues } from '../types.js';
 import { formatNumber } from '../formatters/number.js';
 import { templatesWithDefaults } from '../templates/defaults.js';
 import { findTrends, isBreak } from './trends.js';
+import { isMissing } from './values.js';
 
 /**
  * Classifies the slope type based on its value
@@ -79,6 +80,35 @@ function selectTemplate(
     return '';
 }
 
+/** A trend to describe, with the run of data it's in */
+interface Piece {
+    segment: FittedSegment;
+    /** The run's indices in the chart's data */
+    indices: number[];
+    xs: number[];
+    ys: number[];
+    /** Whether the data breaks before it: after a gap, or a jump */
+    disconnected: boolean;
+    /** A run of a single point, between gaps */
+    point: boolean;
+}
+
+/** The runs of data between missing values, as indices */
+function runsOfValues(values: unknown[]): number[][] {
+    const runs: number[][] = [];
+    let run: number[] = [];
+    values.forEach((value, i) => {
+        if (isMissing(value)) {
+            if (run.length > 0) runs.push(run);
+            run = [];
+        } else {
+            run.push(i);
+        }
+    });
+    if (run.length > 0) runs.push(run);
+    return runs;
+}
+
 /**
  * Generates natural language description for line chart segments
  */
@@ -107,38 +137,58 @@ export function describeLineChart(
         return isNaN(num) ? i : num;
     });
 
-    const numericYScale = yScale.map((y) => Number(y) || 0);
-
-    // Find the trends with piecewise linear regression
-    let segments: FittedSegment[];
-
-    try {
-        segments = findTrends(numericXScale, numericYScale);
-    } catch (error) {
-        console.error('Error in piecewise regression:', error);
-        return 'Unable to analyze trend data.';
+    // Missing values are left out, and each run of data between them is described on its own
+    const runs = runsOfValues(yScale);
+    if (runs.length === 0) {
+        return 'No data available to describe.';
     }
 
-    if (!segments || segments.length === 0) {
+    // The trends in each run. A run after a gap starts with a break; within a run, a trend breaks from the one
+    // before when the data jumps.
+    const pieces: Piece[] = [];
+    for (const [runIndex, run] of runs.entries()) {
+        const xs = run.map((i) => numericXScale[i]);
+        const ys = run.map((i) => Number(yScale[i]));
+        const afterGap = runIndex > 0;
+
+        if (run.length === 1) {
+            const point = { start_t: xs[0], end_t: xs[0], coeffs: { slope: 0, intercept: ys[0] } };
+            pieces.push({ segment: point, indices: run, xs, ys, disconnected: afterGap, point: true });
+            continue;
+        }
+
+        let segments: FittedSegment[];
+        try {
+            segments = findTrends(xs, ys);
+        } catch (error) {
+            console.error('Error in piecewise regression:', error);
+            return 'Unable to analyze trend data.';
+        }
+
+        segments.forEach((segment, index) => {
+            const disconnected = index === 0 ? afterGap : isBreak(segments[index - 1], segment, xs, ys);
+            pieces.push({ segment, indices: run, xs, ys, disconnected, point: false });
+        });
+    }
+
+    if (pieces.length === 0) {
         return 'No trend segments identified.';
     }
 
-    // Helper function to map numeric x-value back to original label
-    const mapXToLabel = (numericX: number): string => {
-        // Find the closest index in numericXScale
-        let closestIndex = 0;
-        let minDiff = Math.abs(numericXScale[0] - numericX);
-
-        for (let i = 1; i < numericXScale.length; i++) {
-            const diff = Math.abs(numericXScale[i] - numericX);
-            if (diff < minDiff) {
-                minDiff = diff;
-                closestIndex = i;
+    // The original label at a data point's x value
+    const labelAt = (numericX: number, piece: Piece): string => {
+        const at = piece.xs.findIndex((x) => Math.abs(x - numericX) < 0.001);
+        if (at !== -1) {
+            return xScale[piece.indices[at]];
+        }
+        // Not a data point: the label of the closest one
+        let closest = piece.indices[0];
+        for (const i of piece.indices) {
+            if (Math.abs(numericXScale[i] - numericX) < Math.abs(numericXScale[closest] - numericX)) {
+                closest = i;
             }
         }
-
-        // Return the original label at that index
-        return xScale[closestIndex];
+        return xScale[closest];
     };
 
     // Use templates from options or fall back to English
@@ -168,18 +218,17 @@ export function describeLineChart(
     }
 
     // Generate description for each segment
-    segments.forEach((segment, index) => {
+    pieces.forEach((piece, index) => {
+        const { segment } = piece;
         const isFirstSegment = index === 0;
-        const isLastSegment = index === segments.length - 1;
+        const isLastSegment = index === pieces.length - 1;
 
-        // Whether the data breaks before this segment (a gap, or a jump), rather than turning into it
-        const isDisconnected = index > 0 && isBreak(segments[index - 1], segment, numericXScale, numericYScale);
-
-        // Select appropriate template group based on segment position and connectivity
+        // Select appropriate template group based on segment position and connectivity: whether the data breaks
+        // before this segment (a gap, or a jump), rather than turning into it
         let templateGroup;
         if (isFirstSegment) {
             templateGroup = templates.firstSegment;
-        } else if (isDisconnected && templates.disconnectedSegment) {
+        } else if (piece.disconnected && templates.disconnectedSegment) {
             // Use disconnected templates when there's a gap from previous segment
             templateGroup = templates.disconnectedSegment;
         } else if (isLastSegment && templates.finalSegment) {
@@ -196,26 +245,21 @@ export function describeLineChart(
 
         // Always use actual data points - never report values that don't exist in the data
         // Find the closest actual data points to segment boundaries
-        const startIndex = numericXScale.findIndex((x) => Math.abs(x - startX) < 0.001);
-        const endIndex = numericXScale.findIndex((x) => Math.abs(x - endX) < 0.001);
+        const startIndex = piece.xs.findIndex((x) => Math.abs(x - startX) < 0.001);
+        const endIndex = piece.xs.findIndex((x) => Math.abs(x - endX) < 0.001);
 
         const startY =
-            startIndex !== -1 && numericYScale[startIndex] !== undefined
-                ? numericYScale[startIndex]
-                : segment.coeffs.intercept + segment.coeffs.slope * startX; // Fallback to fitted if not found
+            startIndex !== -1 ? piece.ys[startIndex] : segment.coeffs.intercept + segment.coeffs.slope * startX; // Fallback to fitted if not found
 
-        const endY =
-            endIndex !== -1 && numericYScale[endIndex] !== undefined
-                ? numericYScale[endIndex]
-                : segment.coeffs.intercept + segment.coeffs.slope * endX; // Fallback to fitted if not found
+        const endY = endIndex !== -1 ? piece.ys[endIndex] : segment.coeffs.intercept + segment.coeffs.slope * endX; // Fallback to fitted if not found
 
-        const slopeType = getSlopeType(segment.coeffs.slope);
+        const shape = piece.point ? 'point' : getSlopeType(segment.coeffs.slope);
 
         const yAxisCurrency = options.yAxisCurrency;
 
         // Map numeric x-values back to original labels
-        const startXLabel = mapXToLabel(startX);
-        const endXLabel = mapXToLabel(endX);
+        const startXLabel = labelAt(startX, piece);
+        const endXLabel = labelAt(endX, piece);
 
         // because the slope is y definition an estimate of delta y / delta x
         // we take absolute value to report the magnitude of change
@@ -236,7 +280,7 @@ export function describeLineChart(
         };
 
         // Select appropriate template based on segment position and slope type
-        const templateOption = templateGroup[slopeType];
+        const templateOption = templateGroup[shape];
 
         if (templateOption) {
             const selectedTemplate = selectTemplate(templateOption, options.variationStrategy, usedTemplates);

@@ -267,8 +267,11 @@ one. To leave a sentence out, set its template to `''`.
 - `introduction` - Chart introduction
 - `firstSegment` - First trend segment
 - `subsequentSegment` - Middle segments
-- `disconnectedSegment` - Segments with data gaps
+- `disconnectedSegment` - Segments after a gap or a jump in the data
 - `finalSegment` - Final segment
+
+Each has `increasing`, `decreasing` and `flat` templates. `firstSegment` and `disconnectedSegment` also have `point`, for
+a single value with missing values on both sides (`At {xUnit} {startX}, it has a single value of {startY}.`).
 
 **Categorical** (bar/pie charts):
 
@@ -278,6 +281,7 @@ one. To leave a sentence out, set its template to `''`.
 - `highestValue`, `lowestValue` - Extreme values
 - `allValues`, `topValues`, `notableValues` - Value lists
 - `valuePair` - One entry in a value list (default `{label} at {value}`)
+- `noValue` - An entry in a value list for a category with no value (default `{label} with no value`)
 
 **Multi-Dataset**:
 
@@ -336,11 +340,13 @@ Follows WCAG 2.1 Level AA:
 2. Maps regression results back to original labels
 3. Uses actual data values (never fitted/interpolated)
 4. Identifies trend segments (increasing, decreasing, flat)
-5. Detects disconnected segments
+5. Detects disconnected segments: where the data jumps, and where it resumes after missing values (`null`, `undefined`
+   or `NaN`, which Chart.js leaves as a gap in the line). Each run of data between missing values is described on its
+   own, and missing values at the start or end are left out.
 
 **Categorical** (bar/pie charts):
 
-1. Finds min/max values
+1. Finds min/max values, leaving out missing values, which are listed as having no value
 2. Lists all values if ≤5 categories
 3. For pie: sorts by size, shows top 3 if >5 slices
 4. For bar: highlights first, max, min, last values

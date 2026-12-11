@@ -238,6 +238,31 @@ describe('describeBarChart', () => {
         });
     });
 
+    describe('missing values', () => {
+        const options: Chart2TextOptions = { locale: 'en', useRounding: true, precision: 2 };
+
+        it('should leave null, undefined and NaN out of the highest and lowest values', () => {
+            const description = describeBarChart(['A', 'B', 'C', 'D'], [null, 4, undefined, NaN], options);
+
+            expect(description).toContain('Values range from 4.0 to 4.0');
+            expect(description).toContain('The highest value is B at 4.0');
+            expect(description).toContain('A with no value, B at 4.0, C with no value, D with no value');
+        });
+
+        it('should use a custom noValue template', () => {
+            const description = describeBarChart(['A', 'B'], [1, null], {
+                ...options,
+                templates: { categorical: { noValue: '{label}: none' } },
+            });
+
+            expect(description).toContain('A at 1.0, B: none');
+        });
+
+        it('should have no description when every value is missing', () => {
+            expect(describeBarChart(['A', 'B'], [null, null], options)).toBe('No data available to describe.');
+        });
+    });
+
     describe('maxListedValues option', () => {
         const labels = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
         const values = [70, 60, 50, 40, 30, 20, 10];

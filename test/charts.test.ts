@@ -48,6 +48,72 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
         );
     });
 
+    describe('with missing values', () => {
+        const years = Array.from({ length: 9 }, (_, i) => 2016 + i);
+        const describeLine = (data: (number | null)[]) => {
+            vi.spyOn(Math, 'random').mockReturnValue(0);
+            draw({
+                type: 'line',
+                data: { labels: years, datasets: [{ data }] },
+                options: { plugins: { chart2text: { xUnit: 'year', introduction: false } } },
+            });
+            return description();
+        };
+
+        it('says where the line resumes after a gap, even when the trend carries on', () => {
+            expect(describeLine([10, 12, 14, 16, null, null, 22, 24, 26])).toBe(
+                'At year 2016, it starts at 10 and increases by about 2.0 per year, until reaching 16 at year 2019. ' +
+                    'The data resumes at year 2022 with a value of 22, then increases by about 2.0 per year to 26 at ' +
+                    'year 2024.',
+            );
+        });
+
+        it('describes the trend after a gap from the values after it', () => {
+            expect(describeLine([10, 12, 14, 16, null, null, 20, 15, 10])).toContain(
+                'The data resumes at year 2022 with a value of 20, then decreases by about 5.0 per year to 10 at ' +
+                    'year 2024.',
+            );
+        });
+
+        it('leaves out missing values at the start and end', () => {
+            expect(describeLine([null, null, 14, 16, 18, 20, 22, null, null])).toBe(
+                'At year 2018, it starts at 14 and increases by about 2.0 per year, until reaching 22 at year 2022.',
+            );
+        });
+
+        it('describes a single value between gaps', () => {
+            expect(describeLine([10, 12, 14, null, 30, null, 22, 24, 26])).toContain(
+                'until reaching 14 at year 2018. The data resumes at year 2020 with a single value of 30. The data ' +
+                    'resumes at year 2022 with a value of 22,',
+            );
+        });
+
+        it('has no description of a line with no values', () => {
+            expect(describeLine(years.map(() => null))).toBe('No data available to describe.');
+        });
+
+        it("leaves missing values out of a bar chart's range, and says they have none", () => {
+            draw({
+                type: 'bar',
+                data: { labels: ['A', 'B', 'C'], datasets: [{ label: 'Votes', data: [5, null, 10] }] },
+            });
+
+            expect(description()).toContain(
+                'Values range from 5.0 to 10. The highest value is C at 10. The lowest ' +
+                    'value is A at 5.0. The values are: A at 5.0, B with no value, C at 10.',
+            );
+        });
+
+        it("lists a pie chart's missing slices last", () => {
+            draw({
+                type: 'pie',
+                data: { labels: ['A', 'B', 'C'], datasets: [{ label: 'Votes', data: [5, null, 10] }] },
+            });
+
+            expect(description()).toContain('The values are: C at 10, A at 5.0, B with no value.');
+        });
+    });
+
     it('describes a bar chart', () => {
         draw({ type: 'bar', data: { labels: ['A', 'B', 'C'], datasets: [{ label: 'Votes', data: [5, 20, 10] }] } });
 
