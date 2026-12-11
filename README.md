@@ -2,12 +2,14 @@
 
 > Chart.js plugin for generating natural language descriptions of chart data
 
-[![npm version](https://badge.fury.io/js/chart2text.svg)](https://www.npmjs.com/package/chart2text)
+[![CI](https://github.com/cmcnulty/chart2text/actions/workflows/ci.yml/badge.svg)](https://github.com/cmcnulty/chart2text/actions/workflows/ci.yml)
+[![Coverage](https://cmcnulty.github.io/chart2text/coverage/badges/lines.svg)](https://cmcnulty.github.io/chart2text/coverage/)
+[![npm](https://img.shields.io/npm/v/chart2text)](https://www.npmjs.com/package/chart2text)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A Chart.js plugin that generates natural language descriptions for screen readers and assistive technologies.
 
-**[View Demo](https://cmcnulty.github.io/chart2text)**
+**[View the demo](https://cmcnulty.github.io/chart2text/)**
 
 ## Features
 
@@ -25,6 +27,16 @@ A Chart.js plugin that generates natural language descriptions for screen reader
 npm install chart2text
 ```
 
+chart2text works with Chart.js 3 and 4; the tests draw real charts with both. It's an ES module, for bundlers and
+browsers. In Node, it needs version 22 or later.
+
+### Upgrading from 1.x
+
+- 2.0 is ESM only: there's no CommonJS build. Use `import`; from Node 22.12, `require('chart2text')` also works.
+- Only the built files are published, not `src/`.
+- Older examples passed a `datasetLabel` option, which chart2text never read: each series is named by its dataset's
+  `label`. TypeScript now reports it as an unknown option.
+
 ## Quick Start
 
 ```javascript
@@ -35,30 +47,34 @@ Chart.register(chart2text);
 
 const ctx = document.getElementById('myChart');
 new Chart(ctx, {
-  type: 'line',
-  data: {
-    labels: ['2020', '2021', '2022', '2023'],
-    datasets: [{
-      label: 'Revenue',
-      data: [50000, 65000, 72000, 85000]
-    }]
-  },
-  options: {
-    plugins: {
-      chart2text: {
-        enabled: true,
-        xUnit: 'year',
-        yUnit: 'dollars',
-        yAxisCurrency: 'USD'
-      }
-    }
-  }
+    type: 'line',
+    data: {
+        labels: ['2018', '2019', '2020', '2021', '2022', '2023', '2024'],
+        datasets: [
+            {
+                label: 'Revenue',
+                data: [50000, 52000, 54000, 56000, 66000, 76000, 86000],
+            },
+        ],
+    },
+    options: {
+        plugins: {
+            chart2text: {
+                enabled: true,
+                xUnit: 'year',
+                yUnit: 'dollars',
+                yAxisCurrency: 'USD',
+            },
+        },
+    },
 });
 ```
 
-Generated description:
+Generated description (the wording varies from chart to chart):
 
-> "This chart shows Revenue based on year. Starting at $50,000 when year is 2020, it rises at a rate of about $11,667 per year, reaching $85,000 by year 2023."
+> "This chart shows Revenue based on year. At year 2018, it starts at $50,000 and increases by about $2,000 per year,
+> until reaching $56,000 at year 2021. The data resumes at year 2022 with a value of $66,000, then increases by about
+> $10,000 per year to $86,000 at year 2024."
 
 ## Usage Examples
 
@@ -66,25 +82,26 @@ Generated description:
 
 ```javascript
 new Chart(ctx, {
-  type: 'line',
-  data: {
-    labels: [55, 60, 65, 70],
-    datasets: [{
-      label: 'Retirement Income',
-      data: [2500, 3200, 4000, 4500]
-    }]
-  },
-  options: {
-    plugins: {
-      chart2text: {
-        datasetLabel: 'Monthly Retirement Income',
-        xUnit: 'age',
-        yUnit: 'dollars',
-        yAxisCurrency: 'USD',
-        useRounding: true
-      }
-    }
-  }
+    type: 'line',
+    data: {
+        labels: [55, 60, 65, 70],
+        datasets: [
+            {
+                label: 'Retirement Income',
+                data: [2500, 3200, 4000, 4500],
+            },
+        ],
+    },
+    options: {
+        plugins: {
+            chart2text: {
+                xUnit: 'age',
+                yUnit: 'dollars',
+                yAxisCurrency: 'USD',
+                useRounding: true,
+            },
+        },
+    },
 });
 ```
 
@@ -92,28 +109,31 @@ new Chart(ctx, {
 
 ```javascript
 new Chart(ctx, {
-  type: 'bar',
-  data: {
-    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
-    datasets: [{
-      label: 'Sales by Quarter',
-      data: [45000, 52000, 48000, 61000]
-    }]
-  },
-  options: {
-    plugins: {
-      chart2text: {
-        datasetLabel: 'Quarterly Sales',
-        yAxisCurrency: 'USD'
-      }
-    }
-  }
+    type: 'bar',
+    data: {
+        labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+        datasets: [
+            {
+                label: 'Quarterly Sales',
+                data: [45000, 52000, 48000, 61000],
+            },
+        ],
+    },
+    options: {
+        plugins: {
+            chart2text: {
+                yAxisCurrency: 'USD',
+            },
+        },
+    },
 });
 ```
 
 Generated description:
 
-> "This bar chart shows Quarterly Sales. There are 4 categories. Values range from $45,000 to $61,000. The highest value is Q4 at $61,000. The lowest value is Q1 at $45,000."
+> "This bar chart shows Quarterly Sales. There are 4 categories. Values range from $45,000 to $61,000. The highest
+> value is Q4 at $61,000. The lowest value is Q1 at $45,000. The values are: Q1 at $45,000, Q2 at $52,000, Q3 at
+> $48,000, Q4 at $61,000."
 
 ### Bar Chart with Trend Analysis
 
@@ -121,25 +141,26 @@ For sequential data (time series, ages), use `descriptor: 'trend'`:
 
 ```javascript
 new Chart(ctx, {
-  type: 'bar',
-  data: {
-    labels: [55, 60, 65, 70, 75],
-    datasets: [{
-      label: 'Retirement Balance',
-      data: [150000, 225000, 320000, 385000, 420000]
-    }]
-  },
-  options: {
-    plugins: {
-      chart2text: {
-        descriptor: 'trend',
-        datasetLabel: 'Retirement Balance',
-        xUnit: 'age',
-        yUnit: 'dollars',
-        yAxisCurrency: 'USD'
-      }
-    }
-  }
+    type: 'bar',
+    data: {
+        labels: [55, 60, 65, 70, 75],
+        datasets: [
+            {
+                label: 'Retirement Balance',
+                data: [150000, 225000, 320000, 385000, 420000],
+            },
+        ],
+    },
+    options: {
+        plugins: {
+            chart2text: {
+                descriptor: 'trend',
+                xUnit: 'age',
+                yUnit: 'dollars',
+                yAxisCurrency: 'USD',
+            },
+        },
+    },
 });
 ```
 
@@ -147,61 +168,60 @@ new Chart(ctx, {
 
 ```javascript
 new Chart(ctx, {
-  type: 'line',
-  data: { /* ... */ },
-  options: {
-    plugins: {
-      chart2text: {
-        templates: {
-          introduction: 'The data shows {datasetLabel} over {xUnit}.',
-          firstSegment: {
-            increasing: 'Beginning at {startY}, it increases to {endY}.',
-            decreasing: 'Beginning at {startY}, it decreases to {endY}.',
-            flat: 'It stays constant at {startY}.'
-          }
-        }
-      }
-    }
-  }
+    type: 'line',
+    data: {/* ... */},
+    options: {
+        plugins: {
+            chart2text: {
+                templates: {
+                    introduction: 'The data shows {datasetLabel} over {xUnit}.',
+                    firstSegment: {
+                        increasing: 'Beginning at {startY}, it increases to {endY}.',
+                        decreasing: 'Beginning at {startY}, it decreases to {endY}.',
+                        flat: 'It stays constant at {startY}.',
+                    },
+                },
+            },
+        },
+    },
 });
 ```
 
 ## Configuration Options
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `enabled` | `boolean` | `true` | Enable/disable the plugin |
-| `descriptor` | `'auto'` \| `'trend'` \| `'categorical'` | `'auto'` | Description strategy |
-| `multiDatasetIntroduction` | `boolean` | `true` | List all datasets before describing each |
-| `sortPieSlices` | `boolean` | `true` | Sort pie slices largest to smallest |
-| `maxListedValues` | `number` | `5` | Categorical descriptions list every value up to this many categories, otherwise only notable ones |
-| `combineStacks` | `boolean` | `false` | Combine stacked datasets into totals |
-| `locale` | `string` | `'en'` | Locale for number formatting |
-| `datasetLabel` | `string` | `'data'` | Label for the dataset |
-| `xUnit` | `string` | `'units'` | Unit name for x-axis |
-| `yUnit` | `string` | `'units'` | Unit name for y-axis |
-| `xAxisCurrency` | `string` | `undefined` | Currency code for x-axis |
-| `yAxisCurrency` | `string` | `undefined` | Currency code for y-axis |
-| `useRounding` | `boolean` | `true` | Use natural rounding for readability; currency amounts of 1 or more drop minor units (`$1,234`, not `$1,234.56`) |
-| `precision` | `number` | `2` | Decimal places when rounding disabled (currency defaults to its own, e.g. 2 for USD) |
-| `variationStrategy` | `'random'` \| `'sequential'` | `'random'` | Template variation selection |
-| `templates` | `TemplateSet` | Built-in | Custom template overrides |
-| `descriptionElement` | `HTMLElement` | `undefined` | Element to write the description into (e.g. a paragraph in a visible `<details>`); by default a visually hidden `div` is created after the canvas |
+| Option                     | Type                                     | Default     | Description                                                                                                                                       |
+| -------------------------- | ---------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                  | `boolean`                                | `true`      | Enable/disable the plugin                                                                                                                         |
+| `descriptor`               | `'auto'` \| `'trend'` \| `'categorical'` | `'auto'`    | Description strategy                                                                                                                              |
+| `multiDatasetIntroduction` | `boolean`                                | `true`      | List all datasets before describing each                                                                                                          |
+| `sortPieSlices`            | `boolean`                                | `true`      | Sort pie slices largest to smallest                                                                                                               |
+| `maxListedValues`          | `number`                                 | `5`         | Categorical descriptions list every value up to this many categories, otherwise only notable ones                                                 |
+| `combineStacks`            | `boolean`                                | `false`     | Combine stacked datasets into totals                                                                                                              |
+| `locale`                   | `string`                                 | `'en'`      | Locale for number formatting                                                                                                                      |
+| `xUnit`                    | `string`                                 | `'units'`   | Unit name for x-axis                                                                                                                              |
+| `yUnit`                    | `string`                                 | `'units'`   | Unit name for y-axis                                                                                                                              |
+| `xAxisCurrency`            | `string`                                 | `undefined` | Currency code for x-axis                                                                                                                          |
+| `yAxisCurrency`            | `string`                                 | `undefined` | Currency code for y-axis                                                                                                                          |
+| `useRounding`              | `boolean`                                | `true`      | Use natural rounding for readability; currency amounts of 1 or more drop minor units (`$1,234`, not `$1,234.56`)                                  |
+| `precision`                | `number`                                 | `2`         | Decimal places when rounding disabled (currency defaults to its own, e.g. 2 for USD)                                                              |
+| `variationStrategy`        | `'random'` \| `'sequential'`             | `'random'`  | Template variation selection                                                                                                                      |
+| `templates`                | `TemplateSet`                            | Built-in    | Custom template overrides                                                                                                                         |
+| `descriptionElement`       | `HTMLElement`                            | `undefined` | Element to write the description into (e.g. a paragraph in a visible `<details>`); by default a visually hidden `div` is created after the canvas |
 
 ### Description Modes
 
 The `descriptor` option controls analysis strategy:
 
 - **`'auto'`** (default):
-  - Line charts: trend analysis
-  - Bar/Pie charts: categorical description
+    - Line charts: trend analysis
+    - Bar/Pie charts: categorical description
 
 - **`'trend'`**: Use piecewise regression
-  - Best for sequential data (years, ages, time series)
-  - Describes trends and rates of change
+    - Best for sequential data (years, ages, time series)
+    - Describes trends and rates of change
 
 - **`'categorical'`**: Describe min/max and list values
-  - Best for independent categories (regions, products)
+    - Best for independent categories (regions, products)
 
 ### Stacked Charts
 
@@ -209,26 +229,25 @@ For stacked bar/area charts, use `combineStacks: true` to describe totals instea
 
 ```javascript
 new Chart(ctx, {
-  type: 'bar',
-  data: {
-    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
-    datasets: [
-      { label: 'Product A', data: [30, 40, 35, 50] },
-      { label: 'Product B', data: [20, 25, 30, 35] }
-    ]
-  },
-  options: {
-    scales: {
-      x: { stacked: true },
-      y: { stacked: true }
+    type: 'bar',
+    data: {
+        labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+        datasets: [
+            { label: 'Product A', data: [30, 40, 35, 50] },
+            { label: 'Product B', data: [20, 25, 30, 35] },
+        ],
     },
-    plugins: {
-      chart2text: {
-        combineStacks: true,
-        datasetLabel: 'Total Quarterly Revenue'
-      }
-    }
-  }
+    options: {
+        scales: {
+            x: { stacked: true },
+            y: { stacked: true },
+        },
+        plugins: {
+            chart2text: {
+                combineStacks: true,
+            },
+        },
+    },
 });
 ```
 
@@ -239,6 +258,7 @@ All text is generated from templates. No English is hardcoded in the logic.
 ### Template Categories
 
 **Trend Analysis** (line charts):
+
 - `introduction` - Chart introduction
 - `firstSegment` - First trend segment
 - `subsequentSegment` - Middle segments
@@ -246,6 +266,7 @@ All text is generated from templates. No English is hardcoded in the logic.
 - `finalSegment` - Final segment
 
 **Categorical** (bar/pie charts):
+
 - `chartIntroduction` - Chart type and dataset
 - `categoryCount` - Number of categories
 - `valueRange` - Min/max range
@@ -254,9 +275,11 @@ All text is generated from templates. No English is hardcoded in the logic.
 - `valuePair` - One entry in a value list (default `{label} at {value}`)
 
 **Multi-Dataset**:
+
 - `introduction` - Lists all datasets
 
 **General**:
+
 - `seriesLabel` - Default label for unnamed datasets
 - `chartLabel` - Canvas `aria-label` (default `{title} with {count} data series.`)
 - `listPair`, `listMany` - How lists are joined (defaults `{first} and {second}`, `{rest}, and {last}`)
@@ -286,21 +309,22 @@ Follows WCAG 2.1 Level AA:
 
 ```css
 .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 ```
 
 ## How It Works
 
 **Trend Analysis** (line charts, optional for bar charts):
+
 1. Performs piecewise linear regression via `segreg` library
 2. Maps regression results back to original labels
 3. Uses actual data values (never fitted/interpolated)
@@ -308,6 +332,7 @@ Follows WCAG 2.1 Level AA:
 5. Detects disconnected segments
 
 **Categorical** (bar/pie charts):
+
 1. Finds min/max values
 2. Lists all values if ≤5 categories
 3. For pie: sorts by size, shows top 3 if >5 slices
@@ -315,18 +340,41 @@ Follows WCAG 2.1 Level AA:
 
 ## Examples
 
-See **[live demo](https://cmcnulty.github.io/chart2text)** or `/demo` directory for:
-- Basic line chart
-- Multi-dataset line chart
-- Categorical bar chart
-- Sequential bar chart (trend mode)
-- Pie chart with sorting
-- Stacked bar chart
-- Custom templates
+The **[demo](https://cmcnulty.github.io/chart2text/)** (source in [`demo/`](demo/)) shows each chart's description
+next to it:
+
+- A line chart
+- A bar chart
+- Several lines
+- Bars over time, described as a trend
+- A pie chart, with sorted slices
+- A month of daily data, with new data on demand
+- Stacked bars, described as totals
 
 ## Contributing
 
 Pull requests welcome.
+
+### Development
+
+```bash
+npm test               # run the tests
+npm run test:coverage  # with coverage
+npm run lint           # ESLint and Prettier
+npm run typecheck      # type-check the plugin, tests and demo
+npm run demo:dev       # run the demo locally
+```
+
+#### Releasing
+
+```bash
+npm run release:patch  # or release:minor, release:major
+```
+
+Run it on an up-to-date `main`. It checks lint, types and tests, bumps the version, and pushes the commit and tag.
+The tag starts the [publish workflow](.github/workflows/publish.yml), which stages the release on npm with
+provenance and creates the GitHub Release. To put it live, approve it with 2FA in the package's Staged Packages tab
+on npmjs.com (or `npm stage approve <id>`). Don't run `npm publish` yourself.
 
 ## License
 
@@ -334,7 +382,7 @@ MIT © Charles McNulty
 
 ## Acknowledgments
 
-- [segreg](https://github.com/0x326/segreg) - Piecewise linear regression
+- [segreg](https://github.com/cmcnulty/segreg) - Piecewise linear regression
 - [Chart.js](https://www.chartjs.org/)
 
 ## Support

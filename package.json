@@ -2,34 +2,11 @@
   "name": "chart2text",
   "version": "1.5.1",
   "description": "Chart.js plugin that generates natural language descriptions of chart data for screen readers",
-  "main": "dist/index.js",
-  "module": "dist/index.esm.js",
-  "types": "dist/index.d.ts",
-  "files": [
-    "dist",
-    "!dist/**/__tests__/**",
-    "!dist/**/*.test.*",
-    "src",
-    "!src/**/__tests__/**",
-    "!src/**/*.test.ts",
-    "README.md",
-    "LICENSE"
-  ],
-  "scripts": {
-    "build": "rollup -c",
-    "dev": "rollup -c -w",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "lint": "eslint src --ext .ts",
-    "demo": "npx http-server -p 8080",
-    "prepublishOnly": "npm run build",
-    "predeploy": "npm run build && node scripts/prepare-demo.js",
-    "deploy": "gh-pages -d docs --dotfiles --add"
-  },
   "keywords": [
     "chartjs",
     "chart.js",
+    "chartjs-plugin",
+    "chart.js-plugin",
     "accessibility",
     "a11y",
     "screen-reader",
@@ -38,36 +15,77 @@
     "visualization",
     "plugin"
   ],
-  "author": "Charles McNulty",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/cmcnulty/chart2text.git"
-  },
+  "homepage": "https://cmcnulty.github.io/chart2text/",
   "bugs": {
     "url": "https://github.com/cmcnulty/chart2text/issues"
   },
-  "homepage": "https://cmcnulty.github.io/chart2text",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cmcnulty/chart2text.git"
+  },
+  "license": "MIT",
+  "author": "Charles McNulty",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.build.json",
+    "lint": "eslint . && prettier --check .",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check:package": "publint --strict && attw --pack --profile esm-only",
+    "demo:dev": "vite demo",
+    "demo:build": "vite build demo",
+    "prepare": "husky",
+    "preversion": "sh .github/scripts/check-release.sh && npm run lint && npm run typecheck && npm test",
+    "postversion": "git push --follow-tags",
+    "release:patch": "npm version patch",
+    "release:minor": "npm version minor",
+    "release:major": "npm version major",
+    "prepublishOnly": "npm run build"
+  },
   "peerDependencies": {
     "chart.js": ">=3.0.0"
   },
   "dependencies": {
-    "segreg": "^0.5.8"
+    "segreg": "^0.5.9"
   },
   "devDependencies": {
-    "@rollup/plugin-node-resolve": "^15.2.3",
-    "@rollup/plugin-typescript": "^11.1.6",
-    "@types/jest": "^30.0.0",
-    "@typescript-eslint/eslint-plugin": "^8.70.0",
-    "@typescript-eslint/parser": "^8.70.0",
-    "chart.js": "^4.4.1",
-    "eslint": "^8.56.0",
-    "gh-pages": "~6.1.1",
-    "jest": "^30.5.2",
-    "jest-environment-jsdom": "^30.5.2",
-    "rollup": "^4.9.6",
-    "ts-jest": "^29.4.14",
-    "tslib": "^2.6.2",
-    "typescript": "^5.3.3"
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "chart.js": "^4.6.3",
+    "chart.js-3": "npm:chart.js@^3.9.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "jest-badges": "^0.1.3",
+    "jsdom": "^31.2.0",
+    "prettier": "^3.10.2",
+    "publint": "^0.3.25",
+    "rimraf": "^6.1.4",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

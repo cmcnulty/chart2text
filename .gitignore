@@ -3,7 +3,6 @@ node_modules/
 
 # Build outputs
 dist/
-docs/
 *.tsbuildinfo
 
 # IDE
@@ -30,3 +29,4 @@ coverage/
 # Temporary files
 *.tmp
 .cache/
+site/

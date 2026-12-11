@@ -7,12 +7,12 @@
  * @packageDocumentation
  */
 
-export { chart2text } from './plugin';
-export { Chart2TextOptions, TemplateSet, TrendTemplates, Chart2TextPlugin } from './types';
-export { describeLineChart } from './descriptors/line';
-export { describeBarChart } from './descriptors/bar';
-export { formatNumber } from './formatters/number';
-export { englishTemplates } from './templates/en';
+export { chart2text } from './plugin.js';
+export type { Chart2TextOptions, TemplateSet, TrendTemplates, Chart2TextPlugin } from './types.js';
+export { describeLineChart } from './descriptors/line.js';
+export { describeBarChart } from './descriptors/bar.js';
+export { formatNumber } from './formatters/number.js';
+export { englishTemplates } from './templates/en.js';
 
 // Default export for convenience
-export { chart2text as default } from './plugin';
+export { chart2text as default } from './plugin.js';
