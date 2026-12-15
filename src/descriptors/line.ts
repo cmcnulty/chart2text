@@ -216,6 +216,7 @@ export function describeLineChart(
                 fillTemplate(selectedIntro, {
                     datasetLabel: datasetLabelToUse,
                     xUnit: options.xUnit || 'units',
+                    xRateUnit: options.xRateUnit || options.xUnit || 'units',
                     yUnit: options.yUnit || 'units',
                 } as TemplateValues) + ' ';
         }
@@ -283,6 +284,7 @@ export function describeLineChart(
             endY: formatNumber(endY, options, yAxisCurrency),
             changeRate: formatNumber(roundedSlope, options, yAxisCurrency),
             xUnit: options.xUnit || 'units',
+            xRateUnit: options.xRateUnit || options.xUnit || 'units',
             yUnit: options.yUnit || 'units',
             datasetLabel: datasetLabelToUse,
         };

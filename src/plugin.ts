@@ -131,9 +131,14 @@ function xValuesOf(points: Point[]): number[] | undefined {
         : undefined;
 }
 
-/** On a time axis, rates are per the axis's unit, so that's the x unit unless the options name one */
+/**
+ * On a time axis, trends are measured per the axis's unit, so that's what rates are per, and the x unit, unless the
+ * options name them
+ */
 function withTimeUnit(options: Chart2TextOptions, timeUnit: string | undefined): Chart2TextOptions {
-    return timeUnit && !options.xUnit ? { ...options, xUnit: timeUnit } : options;
+    return timeUnit
+        ? { ...options, xUnit: options.xUnit || timeUnit, xRateUnit: options.xRateUnit || timeUnit }
+        : options;
 }
 
 function firstTemplate(template: string | string[] | undefined, fallback: string): string {
