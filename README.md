@@ -98,6 +98,7 @@ new Chart(ctx, {
         plugins: {
             chart2text: {
                 xUnit: 'age',
+                xRateUnit: 'year',
                 yUnit: 'dollars',
                 yAxisCurrency: 'USD',
                 useRounding: true,
@@ -158,6 +159,7 @@ new Chart(ctx, {
             chart2text: {
                 descriptor: 'trend',
                 xUnit: 'age',
+                xRateUnit: 'year',
                 yUnit: 'dollars',
                 yAxisCurrency: 'USD',
             },
@@ -201,6 +203,7 @@ new Chart(ctx, {
 | `combineStacks`            | `boolean`                                | `false`     | Combine stacked datasets into totals                                                                                                              |
 | `locale`                   | `string`                                 | `'en'`      | Locale for number formatting                                                                                                                      |
 | `xUnit`                    | `string`                                 | `'units'`   | Unit name for x-axis                                                                                                                              |
+| `xRateUnit`                | `string`                                 | `xUnit`     | What rates are per, when it isn't `xUnit`: an `'age'` axis changes per `'year'`. On a time axis, the axis's unit                                  |
 | `yUnit`                    | `string`                                 | `'units'`   | Unit name for y-axis                                                                                                                              |
 | `xAxisCurrency`            | `string`                                 | `undefined` | Currency code for x-axis                                                                                                                          |
 | `yAxisCurrency`            | `string`                                 | `undefined` | Currency code for y-axis                                                                                                                          |
@@ -262,8 +265,9 @@ objects read with `parsing` keys, and bar charts can be horizontal (`indexAxis: 
 are described in order along the axis, and trends are measured with their x values.
 
 On a time axis, rates are per the axis's `time.unit`, or, when it has none, per the unit closest to the spacing of the
-data, so monthly data changes "per month". That unit is the `xUnit` unless you set one. Dates are written in the axis's
-`time.tooltipFormat`, or its display format for the unit (`Jan 2024` for months). Time axes need a
+data, so monthly data changes "per month". That unit is what rates are per, and the `xUnit`, unless you set `xRateUnit`
+or `xUnit`. Dates are written in the axis's `time.tooltipFormat`, or its display format for the unit (`Jan 2024` for
+months). Time axes need a
 [date adapter](https://www.chartjs.org/docs/latest/axes/cartesian/time.html#date-adapters), as they do in Chart.js.
 
 ```javascript
@@ -335,7 +339,7 @@ a single value with missing values on both sides (`At {xUnit} {startX}, it has a
 
 ### Template Variables
 
-**Trend templates**: `{datasetLabel}`, `{xUnit}`, `{yUnit}`, `{startX}`, `{endX}`, `{startY}`, `{endY}`, `{changeRate}`
+**Trend templates**: `{datasetLabel}`, `{xUnit}`, `{xRateUnit}`, `{yUnit}`, `{startX}`, `{endX}`, `{startY}`, `{endY}`, `{changeRate}`
 
 **Categorical templates**: `{chartType}`, `{datasetLabel}`, `{count}`, `{minValue}`, `{maxValue}`, `{label}`, `{value}`, `{values}`
 

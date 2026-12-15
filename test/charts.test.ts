@@ -59,6 +59,28 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
         );
     });
 
+    it('gives rates per the x rate unit, and places per the x unit', () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+        draw({
+            type: 'bar',
+            data: {
+                labels: [55, 60, 65, 70, 75],
+                datasets: [{ label: 'Retirement balance', data: [150000, 225000, 320000, 385000, 420000] }],
+            },
+            options: {
+                plugins: {
+                    chart2text: { descriptor: 'trend', xUnit: 'age', xRateUnit: 'year', yAxisCurrency: 'USD' },
+                },
+            },
+        });
+
+        expect(description()).toBe(
+            'This chart shows Retirement balance based on age. At age 55, it starts at $150,000 and increases by ' +
+                'about $17,000 per year, until reaching $320,000 at age 65. Finally, it increases by about $7,000 ' +
+                'per year, from $385,000 at age 70 to $420,000 at age 75.',
+        );
+    });
+
     describe('with missing values', () => {
         const years = Array.from({ length: 9 }, (_, i) => 2016 + i);
         const describeLine = (data: (number | null)[]) => {
@@ -190,14 +212,14 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
             );
         });
 
-        it("uses a time axis's own unit and the x unit in the options", () => {
+        it("gives rates per a time axis's own unit, with the x unit in the options", () => {
             const data = sales.map((y, i) => ({ x: `${2016 + i}-07-01`, y }));
             const options = {
                 scales: { x: { type: 'time' as const, time: { unit: 'year' as const } } },
                 plugins: { chart2text: { xUnit: 'fiscal year' } },
             };
             expect(trend({ type: 'line', data: { datasets: [{ data }] }, options })).toMatch(
-                /^At fiscal year 2016, it starts at 10 and increases by about 2\.0 per fiscal year/,
+                /^At fiscal year 2016, it starts at 10 and increases by about 2\.0 per year/,
             );
         });
 

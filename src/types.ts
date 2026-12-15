@@ -31,6 +31,13 @@ export interface Chart2TextOptions {
     xUnit?: string;
 
     /**
+     * What a rate is per, when it isn't the x unit: an age axis changes "per year", not "per age". Fills
+     * {xRateUnit} in the templates
+     * @default xUnit, or on a time axis, the axis's time unit
+     */
+    xRateUnit?: string;
+
+    /**
      * Unit for y-axis values (e.g., "dollars", "units", "people")
      * @default 'units'
      */
@@ -197,6 +204,7 @@ export interface TemplateSet {
 export interface TemplateValues {
     datasetLabel: string;
     xUnit: string;
+    xRateUnit: string;
     yUnit: string;
     startX: string;
     endX: string;

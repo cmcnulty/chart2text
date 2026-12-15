@@ -69,6 +69,7 @@ const examples: Example[] = [
                     ...titled('Retirement income by age'),
                     chart2text: {
                         xUnit: 'age',
+                        xRateUnit: 'year',
                         yUnit: 'dollars',
                         yAxisCurrency: 'USD',
                     },
@@ -134,6 +135,7 @@ const examples: Example[] = [
                     chart2text: {
                         descriptor: 'trend',
                         xUnit: 'age',
+                        xRateUnit: 'year',
                         yUnit: 'dollars',
                         yAxisCurrency: 'USD',
                     },

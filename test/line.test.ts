@@ -343,6 +343,25 @@ describe('describeLineChart', () => {
             expect(description.toLowerCase()).toContain('month');
         });
 
+        it('gives rates per the x rate unit, or the x unit when there is none', () => {
+            (segreg.piecewise as Mock).mockReturnValue({
+                segments: [{ fromInclusive: 55, toInclusive: 65, coeffs: { slope: 50, intercept: -2650 } }],
+            });
+            const options: Chart2TextOptions = {
+                ...defaultOptions,
+                xUnit: 'age',
+                introduction: false,
+                variationStrategy: 'sequential',
+            };
+
+            expect(describeLineChart([55, 60, 65], [100, 350, 600], options)).toBe(
+                'At age 55, it starts at 100 and increases by about 50 per age, until reaching 600 at age 65.',
+            );
+            expect(describeLineChart([55, 60, 65], [100, 350, 600], { ...options, xRateUnit: 'year' })).toBe(
+                'At age 55, it starts at 100 and increases by about 50 per year, until reaching 600 at age 65.',
+            );
+        });
+
         it('should include y-axis unit in description', () => {
             const labels = [2020, 2021, 2022];
             const values = [100, 150, 200];
