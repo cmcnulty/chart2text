@@ -51,10 +51,11 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
 
         expect(chart.canvas.getAttribute('role')).toBe('img');
         expect(chart.canvas.getAttribute('aria-describedby')).toBe('chart-description');
-        // segreg finds the two trends, 2000 to 2014 and 2015 to 2029, and the second follows on from the first
+        // segreg finds the two trends, 2000 to 2014 and 2015 to 2029; the step from 140 to 150 matches the rise, so
+        // the rise runs on to the peak and the fall starts there
         expect(description()).toBe(
             'This chart shows Sales based on units. At units 2000, it starts at 0.00 and increases by about 10 per ' +
-                'units, until reaching 140 at units 2014. Finally, it decreases by about 10 per units, from 150 at ' +
+                'units, until reaching 150 at units 2015. Finally, it decreases by about 10 per units, from 150 at ' +
                 'units 2015 to 10 at units 2029.',
         );
     });
@@ -76,7 +77,7 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
 
         expect(description()).toBe(
             'This chart shows Retirement balance based on age. At age 55, it starts at $150,000 and increases by ' +
-                'about $17,000 per year, until reaching $320,000 at age 65. Finally, it increases by about $7,000 ' +
+                'about $16,000 per year, until reaching $385,000 at age 70. Finally, it increases by about $7,000 ' +
                 'per year, from $385,000 at age 70 to $420,000 at age 75.',
         );
     });
@@ -160,7 +161,7 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
         const linear = { scales: { x: { type: 'linear' as const } } };
         const risingThenFalling =
             'At units 2016, it starts at 10 and increases by about 2.0 per units, until reaching 18 at units 2020. ' +
-            'Finally, it decreases by about 3.0 per units, from 15 at units 2021 to 9.0 at units 2023.';
+            'Finally, it decreases by about 3.0 per units, from 18 at units 2020 to 9.0 at units 2023.';
 
         it('describes {x, y} points on a linear axis', () => {
             const data = sales.map((y, i) => ({ x: 2016 + i, y }));
@@ -207,7 +208,7 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
                 trend({ type: 'line', data: { datasets: [{ data }] }, options: { scales: { x: { type: 'time' } } } }),
             ).toBe(
                 'At month Jan 2024, it starts at 10 and increases by about 2.0 per month, until reaching 18 at month ' +
-                    'May 2024. Finally, it decreases by about 3.0 per month, from 15 at month Jun 2024 to 9.0 at month ' +
+                    'May 2024. Finally, it decreases by about 3.0 per month, from 18 at month May 2024 to 9.0 at month ' +
                     'Aug 2024.',
             );
         });
