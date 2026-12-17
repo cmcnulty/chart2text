@@ -29,6 +29,19 @@ describe('findTrends', () => {
         }
     });
 
+    it('joins two trends at the data point where the step between them matches one of them', () => {
+        // A WRS pension with Social Security: about $3,100 more a year up to age 70, then about $610 more a year.
+        // segreg ends the first trend at 69 and starts the second at 70; the step from 69 to 70 matches the first.
+        const ages = range(67, 75);
+        const trends = findTrends(ages, [103523, 106667, 109883, 112943, 113579, 114203, 114827, 115415, 116015]);
+
+        expect(trends).toHaveLength(2);
+        expect(trends[0].end_t).toBe(70);
+        expect(trends[1].start_t).toBe(70);
+        expect(trends[0].coeffs.slope).toBeCloseTo(3147.6, 1);
+        expect(trends[1].coeffs.slope).toBeCloseTo(614, 0);
+    });
+
     it('still finds a real change of trend', () => {
         const xs = range(0, 29);
         const trends = findTrends(
@@ -89,10 +102,23 @@ describe('line descriptions', () => {
         );
     });
 
+    it('counts the step between two trends in the trend it matches', () => {
+        expect(
+            describeLineChart(range(67, 75), [103523, 106667, 109883, 112943, 113579, 114203, 114827, 115415, 116015], {
+                ...options,
+                xUnit: 'age',
+                xRateUnit: 'year',
+            }),
+        ).toBe(
+            'At age 67, it starts at $103,523 and increases by about $3,100 per year, until reaching $112,943 at ' +
+                'age 70. Finally, it increases by about $610 per year, from $112,943 at age 70 to $116,015 at age 75.',
+        );
+    });
+
     it('describes a change of pace as one trend following another', () => {
         expect(describeLineChart(range(2018, 2024), [50000, 52000, 54000, 56000, 66000, 76000, 86000], options)).toBe(
             'At year 2018, it starts at $50,000 and increases by about $2,000 per year, until reaching $56,000 at year ' +
-                '2021. Finally, it increases by about $10,000 per year, from $66,000 at year 2022 to $86,000 at year 2024.',
+                '2021. Finally, it increases by about $10,000 per year, from $56,000 at year 2021 to $86,000 at year 2024.',
         );
     });
 });

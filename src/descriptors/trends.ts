@@ -15,11 +15,41 @@ const EPSILON = 0.001;
 
 /**
  * The trends in the data: segreg's segments, with no segment of a single point, and neighbors snapped together where
- * their lines meet.
+ * their lines meet, or else joined at a data point.
  */
 export function findTrends(xs: number[], ys: number[]): FittedSegment[] {
     const { segments } = piecewise(xs, ys, MIN_STOP_FRAC, MIN_COST_FRAC);
-    return adjustSegmentsToSnapIntersections(withoutSinglePoints(segments, xs, ys));
+    return joinedAtDataPoints(adjustSegmentsToSnapIntersections(withoutSinglePoints(segments, xs, ys)), xs, ys);
+}
+
+/**
+ * segreg gives each data point to one segment, so two trends in a series meet between points: one ends at age 69 and
+ * the next starts at 70. A description that reads the second as carrying on from the first ("Finally, it goes up …")
+ * would leave the step between them out. Where that step isn't a break, give it to the trend whose pace it matches, so
+ * that trend runs on to the point where the other starts, and refit it with that point. The trends then share a data
+ * point, and the step is counted in one of them.
+ */
+function joinedAtDataPoints(segments: FittedSegment[], xs: number[], ys: number[]): FittedSegment[] {
+    const result = segments.map((segment) => ({ ...segment, coeffs: { ...segment.coeffs } }));
+    for (let i = 0; i < result.length - 1; i++) {
+        const previous = result[i];
+        const next = result[i + 1];
+        const step = next.start_t - previous.end_t;
+        if (step < EPSILON || isBreak(previous, next, xs, ys)) {
+            continue; // already joined, or a gap or jump that's described as a break
+        }
+        const change = valueAt(next, next.start_t, xs, ys) - valueAt(previous, previous.end_t, xs, ys);
+        const missedByPrevious = Math.abs(change - previous.coeffs.slope * step);
+        const missedByNext = Math.abs(change - next.coeffs.slope * step);
+        if (missedByPrevious <= missedByNext) {
+            previous.end_t = next.start_t;
+            previous.coeffs = fitLine(indicesIn(previous.start_t, previous.end_t, xs), xs, ys);
+        } else {
+            next.start_t = previous.end_t;
+            next.coeffs = fitLine(indicesIn(next.start_t, next.end_t, xs), xs, ys);
+        }
+    }
+    return result;
 }
 
 function indicesIn(start: number, end: number, xs: number[]): number[] {
