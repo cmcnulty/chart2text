@@ -295,6 +295,34 @@ describe.each(versions)('with Chart.js %s', (_version, Chart) => {
         expect(description()).toContain('The highest value is Q2 at 65');
     });
 
+    it('names visible and hidden stack parts from parsed points, ignoring zeros and gaps', () => {
+        const points = (y: number) => [
+            { x: 'Q1', y },
+            { x: 'Q2', y: null },
+        ];
+        const general = { stackIncludes: 'It includes {datasets}.', stackHiddenOne: '{datasets} is hidden.' };
+        draw({
+            type: 'bar',
+            data: {
+                labels: ['Q1', 'Q2'],
+                datasets: [
+                    { label: 'Software', data: points(30) },
+                    { label: 'Hardware', data: [20, 25] },
+                    { label: 'Support', data: points(15), hidden: true },
+                    { label: 'Empty', data: points(0) },
+                ],
+            },
+            options: {
+                scales: { x: { stacked: true }, y: { stacked: true } },
+                plugins: { chart2text: { combineStacks: true, templates: { general } } },
+            },
+        });
+
+        expect(description()).toContain('It includes Software and Hardware. Support is hidden.');
+        expect(description()).not.toContain('Empty');
+        expect(description()).toContain('The highest value is Q1 at 50');
+    });
+
     it('adds nothing to the page when disabled', () => {
         const chart = draw({
             type: 'bar',
