@@ -100,7 +100,7 @@ function describeStackParts(chart: Chart, options: Chart2TextOptions): string {
     const shown: string[] = [];
     const hidden: string[] = [];
     chart.data.datasets.forEach((dataset, i) => {
-        const hasValues = (dataset.data as unknown[]).some((value) => typeof value === 'number' && value !== 0);
+        const hasValues = readSeries(chart, i).points.some(({ value }) => !isMissing(value) && Number(value) !== 0);
         if (!hasValues) {
             return;
         }
